@@ -74,6 +74,7 @@ SRCS = \
 	menu/rom_patches/xdelta.c \
 	menu/settings.c \
 	menu/sound.c \
+	menu/tpak_save.c \
 	menu/zip_entry_count.c \
 	menu/ui_components/background.c \
 	menu/ui_components/boxart.c \
@@ -106,6 +107,7 @@ SRCS = \
 	menu/views/cpakfs_manager.c \
 	menu/views/cpak_dump_info.c \
 	menu/views/cpak_note_dump_info.c \
+	menu/views/tpak_manager.c \
 	utils/cpakfs_utils.c \
 	utils/fs.c \
 	utils/utf_converter.c \
