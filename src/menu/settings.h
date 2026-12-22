@@ -80,6 +80,9 @@ typedef struct {
     /** @brief Enable per-game shadow Controller Pak image backup/restore. */
     bool shadow_cpak_enabled;
 
+    /** @brief Enable the in-game reset combo. Default off. */
+    bool igr_enabled;
+
 #ifdef FEATURE_AUTOLOAD_ROM_ENABLED
     /** @brief Enable the ability to bypass the menu and instantly load a ROM on power and reset button */
     bool rom_autoload_enabled;

@@ -132,6 +132,11 @@ static void set_shadow_cpak_enabled_type(menu_t *menu, void *arg) {
     settings_save(&menu->settings);
 }
 
+static void set_igr_enabled_type(menu_t *menu, void *arg) {
+    menu->settings.igr_enabled = (bool)(uintptr_t)(arg);
+    settings_save(&menu->settings);
+}
+
 #ifndef FEATURE_AUTOLOAD_ROM_ENABLED
 static void set_use_rom_fast_reboot_enabled_type (menu_t *menu, void *arg) {
     menu->settings.rom_fast_reboot_enabled = (bool)(uintptr_t)(arg);
@@ -355,6 +360,18 @@ static component_context_menu_t set_shadow_cpak_enabled_context_menu = {
     COMPONENT_CONTEXT_MENU_LIST_END,
 }};
 
+static int get_igr_enabled_current_selection(menu_t *menu) {
+    return menu->settings.igr_enabled ? 0 : 1;
+}
+
+static component_context_menu_t set_igr_enabled_context_menu = {
+    .get_default_selection = get_igr_enabled_current_selection,
+    .list = {
+        {.text = "On", .action = set_igr_enabled_type, .arg = (void *)(uintptr_t)(true) },
+        {.text = "Off", .action = set_igr_enabled_type, .arg = (void *)(uintptr_t)(false) },
+    COMPONENT_CONTEXT_MENU_LIST_END,
+}};
+
 #ifndef FEATURE_AUTOLOAD_ROM_ENABLED
 static int get_use_rom_fast_reboot_current_selection (menu_t *menu) {
     return menu->settings.rom_fast_reboot_enabled ? 0 : 1;
@@ -471,6 +488,8 @@ static const settings_row_t system_settings[] = {
 #else
     { "Fast Reboot ROM", &set_use_rom_fast_reboot_context_menu, NULL, NULL, NULL },
 #endif
+    { "In-Game Reset", &set_igr_enabled_context_menu, NULL, NULL,
+      "Hold L+R+Z+A+B+Start in a game to reboot to the menu. Requires SC64 and Expansion Pak. Off by default." },
 };
 
 static const char *settings_tab_labels[SETTINGS_TAB_COUNT] = {

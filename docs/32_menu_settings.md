@@ -76,6 +76,10 @@ The menu has default sound effects to improve the user experience. See the [soun
 
 Background Music turns menu music on or off and is OFF by default. Background Music Track selects between Flying Dreams, Warm Waves, Blue Horizon, and White Stones; Flying Dreams is selected by default.
 
+### In-Game Reset
+
+Lets a running game reboot back to the menu when L+R+Z+A+B+Start are held. This setting is OFF by default. It requires a SummerCart64 and an Expansion Pak. Some games use a different controller poll layout, so the combo may not be detected. This has not been verified on ModRetro M64 hardware.
+
 ### Fast ROM reboots
 
 Certain flashcarts support the ability to use the N64 `RESET` button for re-loading the last game, rather than returning to the menu. When enabled (and if supported by your flashcart), the power switch must be toggled to return to the menu.

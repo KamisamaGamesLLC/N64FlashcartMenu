@@ -6,7 +6,9 @@
 
 #include <string.h>
 #include <libdragon.h>
+#include <libcart/cart.h>
 #include <miniz.h>
+#include "boot/boot.h"
 #include "cart_load.h"
 #include "ini_parser.h"
 #include "path.h"
@@ -422,4 +424,21 @@ cart_load_err_t cart_load_emulator (menu_t *menu, cart_load_emu_type_t emu_type,
     path_free(path);
 
     return CART_LOAD_OK;
+}
+
+void cart_load_prepare_igr(menu_t *menu) {
+    bool enable = false;
+
+    if ((menu == NULL) || (menu->boot_params == NULL)) {
+        return;
+    }
+
+    enable = menu->settings.igr_enabled &&
+             (cart_type == CART_SC) &&
+             is_memory_expanded();
+    menu->boot_params->igr_enabled = enable;
+
+    if (enable) {
+        flashcart_set_next_boot_mode(FLASHCART_REBOOT_MODE_MENU);
+    }
 }
