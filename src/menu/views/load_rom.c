@@ -8,6 +8,7 @@
 #include "utils/fs.h"
 #include "../ui_components/constants.h"
 #include "views.h"
+#include <stdlib.h>
 #include <string.h>
 
 static bool show_extra_info_message = false;
@@ -801,8 +802,12 @@ static bool rom_has_enabled_cheats_available (menu_t *menu) {
         !cheats_loaded_for_rom_path(menu->load.rom_path)) {
         return false;
     }
-    uint32_t tmp_cheats[MAX_CHEAT_CODE_ARRAYLIST_SIZE];
+    uint32_t *tmp_cheats = malloc(sizeof(uint32_t) * MAX_CHEAT_CODE_ARRAYLIST_SIZE);
+    if (!tmp_cheats) {
+        return false;
+    }
     size_t cheat_item_count = generate_enabled_cheats_array(get_cheat_codes(), tmp_cheats);
+    free(tmp_cheats);
     return cheat_item_count > 2; // account for at least one valid cheat code, excluding the trailing zeros
 }
 
@@ -1252,26 +1257,32 @@ static void load (menu_t *menu) {
     // confirm_launch_without_cheats()).
     if (is_memory_expanded() && menu->load.rom_info.settings.cheats_enabled &&
         !boot_without_cheats && cheats_loaded_for_rom_path(menu->load.rom_path)) {
-        uint32_t tmp_cheats[MAX_CHEAT_CODE_ARRAYLIST_SIZE];
-        size_t cheat_item_count = generate_enabled_cheats_array(get_cheat_codes(), tmp_cheats);
+        uint32_t *tmp_cheats = malloc(sizeof(uint32_t) * MAX_CHEAT_CODE_ARRAYLIST_SIZE);
+        if (!tmp_cheats) {
+            debugf("Failed to allocate memory for cheat list\n");
+            menu->boot_params->cheat_list = NULL;
+        } else {
+            size_t cheat_item_count = generate_enabled_cheats_array(get_cheat_codes(), tmp_cheats);
 
-        if (cheat_item_count > 2) { // account for at least one valid cheat code (address and value), excluding the last two 0s
-            // Allocate memory for the cheats array
-            uint32_t *cheats = malloc(cheat_item_count * sizeof(uint32_t));
-            if (cheats) {
-                memcpy(cheats, tmp_cheats, cheat_item_count * sizeof(uint32_t));
-                for (size_t i = 0; i + 1 < cheat_item_count; i += 2) {
-                    debugf("Cheat %u: Address: 0x%08lX, Value: 0x%08lX\n", i / 2, cheats[i], cheats[i + 1]);
+            if (cheat_item_count > 2) { // account for at least one valid cheat code (address and value), excluding the last two 0s
+                // Allocate memory for the cheats array
+                uint32_t *cheats = malloc(cheat_item_count * sizeof(uint32_t));
+                if (cheats) {
+                    memcpy(cheats, tmp_cheats, cheat_item_count * sizeof(uint32_t));
+                    for (size_t i = 0; i + 1 < cheat_item_count; i += 2) {
+                        debugf("Cheat %u: Address: 0x%08lX, Value: 0x%08lX\n", i / 2, cheats[i], cheats[i + 1]);
+                    }
+                    debugf("Cheats enabled, %u cheats found\n", cheat_item_count / 2);
+                    menu->boot_params->cheat_list = cheats;
+                } else {
+                    debugf("Failed to allocate memory for cheat list\n");
+                    menu->boot_params->cheat_list = NULL;
                 }
-                debugf("Cheats enabled, %u cheats found\n", cheat_item_count / 2);
-                menu->boot_params->cheat_list = cheats;
             } else {
-                debugf("Failed to allocate memory for cheat list\n");
+                debugf("Cheats enabled, but no cheats found\n");
                 menu->boot_params->cheat_list = NULL;
             }
-        } else {
-            debugf("Cheats enabled, but no cheats found\n");
-            menu->boot_params->cheat_list = NULL;
+            free(tmp_cheats);
         }
     } else {
         debugf("Cheats disabled, Expansion Pak not present, or launching without cheats\n");

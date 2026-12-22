@@ -270,8 +270,13 @@ bool cheats_install (cic_type_t cic_type, uint32_t *cheat_list) {
     *engine_p++ = I_ERET();
 
     cheat_entry_t cheat;
+    int processed_cheats = 0;
+    io32_t *engine_limit = (io32_t *)(ENGINE_TEMPORARY_ADDRESS + 0xC000);
 
     while (cheats_get_next(&cheat_list, &cheat)) {
+        if ((++processed_cheats > 512) || (engine_p >= engine_limit) || (patcher_p >= (io32_t *)(PATCHER_ADDRESS + 0xF000))) {
+            break;
+        }
         cheat_t *c = &cheat.main;
 
         switch (c->type) {
