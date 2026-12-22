@@ -32,6 +32,7 @@ SRCS = \
 	boot/cheats.c \
 	boot/cic.c \
 	boot/igr.c \
+	boot/in_game_panel.c \
 	boot/reboot.S \
 	flashcart/64drive/64drive_ll.c \
 	flashcart/64drive/64drive.c \
