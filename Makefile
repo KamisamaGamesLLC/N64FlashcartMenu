@@ -255,6 +255,33 @@ endif
 # test:
 #   TODO: run tests
 
+PANEL_CFLAGS = -march=vr4300 -mtune=vr4300 -mabi=o64 -Os -ffreestanding -fno-builtin -G 0 -mno-abicalls -fno-pic -mno-shared -mfix4300
+
+$(BUILD_DIR)/panel_entry.o: src/boot/panel/panel_entry.S
+	@mkdir -p $(dir $@)
+	$(N64_CC) $(PANEL_CFLAGS) -c -o $@ $<
+
+$(BUILD_DIR)/panel_code.o: src/boot/panel/panel.c
+	@mkdir -p $(dir $@)
+	$(N64_CC) $(PANEL_CFLAGS) -c -o $@ $<
+
+$(BUILD_DIR)/panel.elf: $(BUILD_DIR)/panel_entry.o $(BUILD_DIR)/panel_code.o src/boot/panel/panel.ld
+	$(N64_LD) -T src/boot/panel/panel.ld -o $@ $(BUILD_DIR)/panel_entry.o $(BUILD_DIR)/panel_code.o
+
+$(BUILD_DIR)/panel.bin: $(BUILD_DIR)/panel.elf
+	$(N64_OBJCOPY) -O binary $< $@
+
+$(BUILD_DIR)/in_game_panel_blob.c: $(BUILD_DIR)/panel.bin
+	@python3 -c 'import pathlib; data=pathlib.Path("$<").read_bytes(); out=pathlib.Path("$@"); 	lines=["#include <stdint.h>", "const uint8_t in_game_panel_blob_start[] __attribute__((aligned(8), section(\".data\"))) = {"]; \
+	lines += ["    " + ", ".join("0x%02X" % b for b in data[i:i+12]) + "," for i in range(0, len(data), 12)]; \
+	lines += ["};", "const uint32_t in_game_panel_blob_size __attribute__((section(\".data\"))) = %u;" % len(data)]; \
+	out.write_text("\n".join(lines) + "\n")'
+
+$(BUILD_DIR)/in_game_panel_blob.o: $(BUILD_DIR)/in_game_panel_blob.c
+	$(N64_CC) -march=vr4300 -mtune=vr4300 -mabi=o64 -Os -G 0 -c -o $@ $<
+
+$(BUILD_DIR)/$(PROJECT_NAME).elf: $(BUILD_DIR)/in_game_panel_blob.o
+
 .FORCE:
 
 -include $(DEPS)

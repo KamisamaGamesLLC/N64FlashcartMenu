@@ -134,4 +134,9 @@ cart_load_err_t cart_load_emulator(menu_t *menu, cart_load_emu_type_t emu_type, 
  */
 void cart_load_prepare_igr(menu_t *menu);
 
+/**
+ * @brief Enable the in-game panel for the upcoming boot when the setting and hardware allow it.
+ */
+void cart_load_prepare_panel(menu_t *menu);
+
 #endif /* CART_LOAD_H__ */

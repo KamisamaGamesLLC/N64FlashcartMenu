@@ -6,7 +6,7 @@ This checklist covers the stacked fork build that includes:
 2. Bigger cheat lists
 3. Transfer Pak manager
 4. Opt-in in-game reset
-5. In-game panel design only (no panel should appear)
+5. Opt-in in-game panel
 
 Use the combined `sc64menu.n64` from the top branch. The M64 is an FPGA N64 clone, and SummerCart64 does not officially support non-stock consoles. If a low-level feature fails, note whether the same step works on a stock N64.
 
@@ -14,9 +14,10 @@ Use the combined `sc64menu.n64` from the top branch. The M64 is an FPGA N64 clon
 
 - Copy `sc64menu.n64` to the SD card root.
 - Keep a backup of `menu/history.ini`, `menu/config.ini`, and any `.datel` / save files.
-- Have an Expansion Pak installed for cheats and in-game reset.
+- Have an Expansion Pak installed for cheats, in-game reset, and the in-game panel.
 - Have at least 10 games, and preferably more than 32, for history testing.
 - Optional: Transfer Pak + a battery-backed Game Boy / Game Boy Color cart.
+- Optional panel test games: Super Mario 64, The Legend of Zelda: Ocarina of Time, GoldenEye 007, Mario Kart 64.
 
 ## 1. Favorites and Recently Played
 
@@ -61,12 +62,37 @@ Use the combined `sc64menu.n64` from the top branch. The M64 is an FPGA N64 clon
 
 ## 5. In-game panel
 
-- [ ] Confirm there is no in-game panel setting and no overlay appears in a running game.
-- [ ] Read `docs/23_in_game_panel.md` if you want the remaining design work.
+Button combos:
+
+- Panel: **L+R+Z+Start**
+- In-game reset: **L+R+Z+A+B+Start**
+- Inside the panel: D-pad Up/Down moves, A selects, B resumes
+
+The panel setting is Off by default. It needs a SummerCart64 and an Expansion Pak.
+
+- [ ] Leave **In-Game Panel** Off. Boot a game and hold L+R+Z+Start. No overlay appears and the game keeps running.
+- [ ] With the panel Off, confirm cheats and the reset combo still behave as in the previous preview.
+- [ ] Turn **In-Game Panel** On. Boot Super Mario 64. Hold L+R+Z+Start. The game pauses and a text overlay appears with RESUME and EXIT.
+- [ ] Press B, or choose RESUME. The game continues. Picture and sound recover and stay usable.
+- [ ] Open the panel again and choose EXIT. The console returns to the menu.
+- [ ] Repeat open / resume / exit with The Legend of Zelda: Ocarina of Time, GoldenEye 007, and Mario Kart 64.
+- [ ] Enable a visible cheat, boot the game, open the panel, and toggle CHEATS OFF then CHEATS ON. The cheat effect stops and starts again. Boot-time cheats may already have applied before the panel opens.
+- [ ] Turn both **In-Game Panel** and **In-Game Reset** On. L+R+Z+Start opens the panel. L+R+Z+A+B+Start still resets to the menu.
+- [ ] Without an Expansion Pak, turning the panel setting On does not install the panel and the game still boots.
+
+If a game fails, record:
+
+- game title and region
+- whether the panel setting and Expansion Pak were on
+- whether the overlay appeared
+- whether Resume left lasting video or audio corruption
+- whether Exit returned to the menu
+- a photo or short description of the screen
 
 ## Not verified without hardware
 
 - Controller navigation, drawing, launching, and persistence on the M64
 - Transfer Pak detection and save restore
 - In-game reset combo detection and reboot-to-menu
+- In-game panel open, pause, Resume, cheat toggle, and Exit
 - Whether any of the low-level paths behave differently on M64 than on a stock N64

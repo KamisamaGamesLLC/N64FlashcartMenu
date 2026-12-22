@@ -442,3 +442,20 @@ void cart_load_prepare_igr(menu_t *menu) {
         flashcart_set_next_boot_mode(FLASHCART_REBOOT_MODE_MENU);
     }
 }
+
+void cart_load_prepare_panel(menu_t *menu) {
+    bool enable = false;
+
+    if ((menu == NULL) || (menu->boot_params == NULL)) {
+        return;
+    }
+
+    enable = menu->settings.panel_enabled &&
+             (cart_type == CART_SC) &&
+             is_memory_expanded();
+    menu->boot_params->panel_enabled = enable;
+
+    if (enable) {
+        flashcart_set_next_boot_mode(FLASHCART_REBOOT_MODE_MENU);
+    }
+}

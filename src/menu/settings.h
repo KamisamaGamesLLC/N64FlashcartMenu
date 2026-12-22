@@ -83,6 +83,9 @@ typedef struct {
     /** @brief Enable the in-game reset combo. Default off. */
     bool igr_enabled;
 
+    /** @brief Enable the in-game panel. Default off. */
+    bool panel_enabled;
+
 #ifdef FEATURE_AUTOLOAD_ROM_ENABLED
     /** @brief Enable the ability to bypass the menu and instantly load a ROM on power and reset button */
     bool rom_autoload_enabled;

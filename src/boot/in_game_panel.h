@@ -1,6 +1,6 @@
 /**
  * @file in_game_panel.h
- * @brief In-game panel scaffolding. Not installed at boot.
+ * @brief Opt-in in-game panel install helpers.
  * @ingroup boot
  */
 
@@ -8,19 +8,12 @@
 #define IN_GAME_PANEL_H__
 
 #include <stdbool.h>
+#include <stdint.h>
 
-/**
- * @brief Return whether a working in-game panel is available.
- *
- * Always false in this tree. See docs/23_in_game_panel.md.
- */
+#define IN_GAME_PANEL_ADDRESS 0x807D0000u
+#define IN_GAME_PANEL_MAGIC 0x504E4C31u
+
 bool in_game_panel_supported(void);
-
-/**
- * @brief Attempt to install the in-game panel hook.
- *
- * Currently a no-op that returns false. boot() does not call this.
- */
-bool in_game_panel_install(void);
+bool in_game_panel_install(bool cheats_available);
 
 #endif /* IN_GAME_PANEL_H__ */

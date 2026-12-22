@@ -4,6 +4,7 @@
 #include "boot.h"
 #include "cheats.h"
 #include "cic.h"
+#include "in_game_panel.h"
 #include "reboot.h"
 
 /**
@@ -148,7 +149,12 @@ void boot (boot_params_t *params) {
         cpu_io_write(&ipl3_dst[i], io_read((uint32_t) (&ipl3_src[i])));
     }
 
-    bool cheats_installed = cheats_install(cic_type, params->cheat_list, params->igr_enabled);
+    bool panel_installed = false;
+    if (params->panel_enabled) {
+        panel_installed = in_game_panel_install(params->cheat_list != NULL);
+    }
+
+    bool cheats_installed = cheats_install(cic_type, params->cheat_list, params->igr_enabled, panel_installed);
 
     register uint32_t clear_rdram asm ("s1");
     register uint32_t skip_rdram_reset asm ("a0");

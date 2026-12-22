@@ -1,6 +1,6 @@
 ## In-game menu panel
 
-This page is a design note. The current menu does **not** draw an in-game panel.
+This page describes the opt-in in-game panel. The setting is **Off** by default. With it Off, boot does not install the panel hook.
 
 ### Goal
 
@@ -10,7 +10,15 @@ An opt-in panel, default off, that can pause a running game and offer at least:
 - Exit to menu
 - Toggle GameShark-style cheats, if that can be done without corrupting the game
 
-### Why this is not shipped yet
+### Current implementation
+
+Hold **L+R+Z+Start** to open the panel. **D-pad** moves, **A** selects, **B** resumes. The in-game reset combo stays **L+R+Z+A+B+Start** and takes priority if those extra buttons are also held.
+
+The panel is a small resident routine at `0x807D0000`. It draws with the CPU onto the current framebuffer and does not take over the RSP or RDP. Resume restores the saved CPU registers and returns through the game's exception handler. Exit jumps to the reset vector after the cart has been told to boot the menu.
+
+Cheat toggle only affects the per-frame cheat writes. Boot-time cheat writes have already happened.
+
+### Earlier reasons this was held back
 
 A working panel has to take over the running game safely:
 
