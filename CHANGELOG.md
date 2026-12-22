@@ -9,7 +9,7 @@ Files are made available:
 ## Release Notes 202x-vFuture
 
 - **New Features**
-	- None.
+	- Raise Favorites to 64 entries and Recently Played to 32, with scrolling lists. Existing 8-entry `history.ini` files still load.
 
 - **Bug Fixes**
 	- None.

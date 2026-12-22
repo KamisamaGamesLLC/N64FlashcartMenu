@@ -9,8 +9,9 @@
 
 #include "path.h"
 
-#define FAVORITES_COUNT 8 /**< Maximum number of favorite items */
-#define HISTORY_COUNT 8 /**< Maximum number of history items */
+#define FAVORITES_COUNT 64 /**< Maximum number of favorite items */
+#define HISTORY_COUNT 32 /**< Maximum number of history items */
+#define BOOKKEEPING_LEGACY_COUNT 8 /**< Entry count written by older menu versions */
 
 /** @brief Bookkeeping item types enumeration */
 typedef enum {

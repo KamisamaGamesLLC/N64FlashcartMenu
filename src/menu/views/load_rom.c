@@ -1335,8 +1335,20 @@ void view_load_rom_init (menu_t *menu) {
         }
 
         if(menu->load.load_history_id != -1) {
+            if ((menu->load.load_history_id < 0) || (menu->load.load_history_id >= HISTORY_COUNT) ||
+                !path_has_value(menu->bookkeeping.history_items[menu->load.load_history_id].primary_path)) {
+                menu->load.load_history_id = -1;
+                menu_show_error(menu, "Invalid history selection");
+                return;
+            }
             menu->load.rom_path = path_clone(menu->bookkeeping.history_items[menu->load.load_history_id].primary_path);
         } else if(menu->load.load_favorite_id != -1) {
+            if ((menu->load.load_favorite_id < 0) || (menu->load.load_favorite_id >= FAVORITES_COUNT) ||
+                !path_has_value(menu->bookkeeping.favorite_items[menu->load.load_favorite_id].primary_path)) {
+                menu->load.load_favorite_id = -1;
+                menu_show_error(menu, "Invalid favorite selection");
+                return;
+            }
             menu->load.rom_path = path_clone(menu->bookkeeping.favorite_items[menu->load.load_favorite_id].primary_path);
         } else {
             menu->load.rom_path = path_clone_push(menu->browser.directory, menu->browser.entry->name);
