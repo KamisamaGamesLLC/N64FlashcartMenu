@@ -92,6 +92,9 @@ typedef struct {
     /** @brief Selected UI theme. 0 is Original, 1 is Kamisama. */
     int ui_theme;
 
+    /** @brief Show a game screenshot behind the file browser. Default off. */
+    bool browser_screenshot_background;
+
 #ifdef FEATURE_AUTOLOAD_ROM_ENABLED
     /** @brief Enable the ability to bypass the menu and instantly load a ROM on power and reset button */
     bool rom_autoload_enabled;

@@ -7,6 +7,7 @@
 typedef enum {
     UI_THEME_ORIGINAL = 0,
     UI_THEME_KAMISAMA = 1,
+    UI_THEME_KAMISAMA_CARD = 2,
     UI_THEME_COUNT
 } ui_theme_id_t;
 
@@ -35,6 +36,7 @@ typedef struct {
     bool gradient;
     bool header;
     bool footer_bar;
+    bool card_frame;
     int header_height;
 } ui_theme_t;
 
@@ -48,5 +50,6 @@ void ui_theme_draw_background(void);
 void ui_theme_draw_header(void);
 void ui_theme_draw_footer(void);
 void ui_theme_draw_splash(void);
+void ui_theme_draw_art_frame(int x, int y, int width, int height);
 
 #endif

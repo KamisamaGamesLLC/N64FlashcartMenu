@@ -13,6 +13,7 @@
 #include "utils/fs.h"
 #include "views.h"
 #include "../sound.h"
+#include "../game_background.h"
 
 static const char *archive_extensions[] = { "zip", NULL };
 static const char *cheat_extensions[] = {"cht", "datel", NULL};
@@ -728,7 +729,15 @@ static void process (menu_t *menu) {
 static void draw (menu_t *menu, surface_t *d) {
     rdpq_attach(d, NULL);
 
-    ui_components_background_draw();
+    if (menu->settings.browser_screenshot_background &&
+        menu->browser.entry &&
+        (menu->browser.entry->type == ENTRY_TYPE_ROM)) {
+        path_t *rom_path = path_clone_push(menu->browser.directory, menu->browser.entry->name);
+        game_background_draw_rom(menu, path_get(rom_path), true);
+        path_free(rom_path);
+    } else {
+        ui_components_background_draw();
+    }
 
     ui_components_tabs_common_draw(0);
 

@@ -67,6 +67,7 @@ SRCS = \
 	menu/ingame_debug.c \
 	menu/ui_theme.c \
 	menu/panel_art.c \
+	menu/game_background.c \
 	menu/id3_parser.c \
 	menu/jpeg_decoder.c \
 	menu/menu.c \

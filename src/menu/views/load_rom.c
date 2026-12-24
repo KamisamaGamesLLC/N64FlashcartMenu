@@ -1,6 +1,7 @@
 #include "../bookkeeping.h"
 #include "../cart_load.h"
 #include "../panel_art.h"
+#include "../game_background.h"
 #include "../ingame_debug.h"
 #include "../datel_codes.h"
 #include "../rom_info.h"
@@ -966,7 +967,11 @@ static void process (menu_t *menu) {
 static void draw (menu_t *menu, surface_t *d) {
     rdpq_attach(d, NULL);
 
-    ui_components_background_draw();
+    if (menu->load.rom_path) {
+        game_background_draw_rom(menu, path_get(menu->load.rom_path), false);
+    } else {
+        ui_components_background_draw();
+    }
 #ifdef FEATURE_AUTOLOAD_ROM_ENABLED
     if (menu->load_pending.rom_file && menu->settings.loading_progress_bar_enabled) {
         ui_components_loader_draw(0.0f, NULL);
@@ -1038,6 +1043,18 @@ static void draw (menu_t *menu, surface_t *d) {
 
         if (boxart != NULL) {
             ui_components_boxart_draw(boxart);
+            if (boxart->image) {
+                int frame_x = BOXART_X;
+                int frame_y = BOXART_Y;
+                if (boxart->image->height == BOXART_HEIGHT_MAX) {
+                    frame_x = BOXART_X_JP;
+                    frame_y = BOXART_Y_JP;
+                } else if ((boxart->image->width == BOXART_WIDTH_DD) && (boxart->image->height == BOXART_HEIGHT_DD)) {
+                    frame_x = BOXART_X_DD;
+                    frame_y = BOXART_Y_DD;
+                }
+                ui_theme_draw_art_frame(frame_x, frame_y, boxart->image->width, boxart->image->height);
+            }
         }
 
         if (show_extra_info_message) {

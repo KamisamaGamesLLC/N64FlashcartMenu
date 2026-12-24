@@ -180,6 +180,10 @@ static void draw_panel(void) {
                         plot(origin, width, bpp, 44 + x, 52 + y, color);
                     }
                 }
+                fill_rect(origin, width, bpp, 42, 50, art_w + 4, 2, hi);
+                fill_rect(origin, width, bpp, 42, 52 + art_h, art_w + 4, 2, hi);
+                fill_rect(origin, width, bpp, 42, 50, 2, art_h + 4, hi);
+                fill_rect(origin, width, bpp, 44 + art_w, 50, 2, art_h + 4, hi);
             }
         }
     }

@@ -4,7 +4,7 @@
 #include "fonts.h"
 #include "ui_components/constants.h"
 
-static ui_theme_id_t current_theme = UI_THEME_KAMISAMA;
+static ui_theme_id_t current_theme = UI_THEME_KAMISAMA_CARD;
 static sprite_t *emblem = NULL;
 static sprite_t *lockup = NULL;
 
@@ -34,6 +34,7 @@ static const ui_theme_t themes[UI_THEME_COUNT] = {
         .gradient = false,
         .header = false,
         .footer_bar = false,
+        .card_frame = false,
         .header_height = 0,
     },
     [UI_THEME_KAMISAMA] = {
@@ -61,7 +62,36 @@ static const ui_theme_t themes[UI_THEME_COUNT] = {
         .gradient = true,
         .header = true,
         .footer_bar = true,
+        .card_frame = false,
         .header_height = 28,
+    },
+    [UI_THEME_KAMISAMA_CARD] = {
+        .name = "Kamisama Card",
+        .background = RGBA32(0x11, 0x11, 0x11, 0xFF),
+        .background_bottom = RGBA32(0x14, 0x10, 0x10, 0xFF),
+        .glow = RGBA32(0x2A, 0x10, 0x0E, 0xFF),
+        .panel = RGBA32(0x16, 0x12, 0x12, 0xFF),
+        .border = RGBA32(0xE5, 0x53, 0x3D, 0xFF),
+        .text = RGBA32(0xFF, 0xFF, 0xFF, 0xFF),
+        .selection = RGBA32(0xE5, 0x53, 0x3D, 0xFF),
+        .progress_bg = RGBA32(0x22, 0x1A, 0x1A, 0xFF),
+        .progress_fill = RGBA32(0xE8, 0x50, 0x1E, 0xFF),
+        .scrollbar_bg = RGBA32(0x22, 0x1A, 0x1A, 0xFF),
+        .scrollbar_inactive = RGBA32(0x3A, 0x2A, 0x28, 0xFF),
+        .scrollbar_thumb = RGBA32(0xE8, 0x50, 0x1E, 0xFF),
+        .dialog = RGBA32(0x16, 0x12, 0x12, 0xFF),
+        .tab_active_bg = RGBA32(0xE5, 0x53, 0x3D, 0xFF),
+        .tab_inactive_bg = RGBA32(0x22, 0x1A, 0x1A, 0xFF),
+        .tab_active_border = RGBA32(0xE8, 0x50, 0x1E, 0xFF),
+        .tab_inactive_border = RGBA32(0x5A, 0x32, 0x2C, 0xFF),
+        .footer = RGBA32(0x16, 0x12, 0x12, 0xFF),
+        .emblem_path = "rom:/menu/sprites/kamisama_emblem.sprite",
+        .lockup_path = "rom:/menu/sprites/kamisama_lockup.sprite",
+        .gradient = true,
+        .header = true,
+        .footer_bar = true,
+        .card_frame = true,
+        .header_height = 32,
     },
 };
 
@@ -93,7 +123,7 @@ void ui_theme_init(void) {
 
 void ui_theme_set(ui_theme_id_t id) {
     if ((id < 0) || (id >= UI_THEME_COUNT)) {
-        id = UI_THEME_KAMISAMA;
+        id = UI_THEME_KAMISAMA_CARD;
     }
     current_theme = id;
     load_sprites();
@@ -109,7 +139,7 @@ const ui_theme_t *ui_theme(void) {
 
 const char *ui_theme_name(ui_theme_id_t id) {
     if ((id < 0) || (id >= UI_THEME_COUNT)) {
-        return themes[UI_THEME_KAMISAMA].name;
+        return themes[UI_THEME_KAMISAMA_CARD].name;
     }
     return themes[id].name;
 }
@@ -136,6 +166,29 @@ void ui_theme_draw_background(void) {
     rdpq_mode_pop();
 }
 
+static void draw_corner(int x, int y, color_t color) {
+    rdpq_set_mode_fill(color);
+    rdpq_fill_rectangle(x, y + 4, x + 3, y + 12);
+    rdpq_fill_rectangle(x + 4, y, x + 12, y + 3);
+    rdpq_fill_rectangle(x + 5, y + 5, x + 9, y + 9);
+}
+
+void ui_theme_draw_art_frame(int x, int y, int width, int height) {
+    const ui_theme_t *theme = ui_theme();
+    if (!theme->card_frame || (width <= 0) || (height <= 0)) {
+        return;
+    }
+
+    rdpq_mode_push();
+    rdpq_set_mode_fill(theme->border);
+    rdpq_fill_rectangle(x - 3, y - 3, x + width + 3, y - 1);
+    rdpq_fill_rectangle(x - 3, y + height + 1, x + width + 3, y + height + 3);
+    rdpq_fill_rectangle(x - 3, y - 1, x - 1, y + height + 1);
+    rdpq_fill_rectangle(x + width + 1, y - 1, x + width + 3, y + height + 1);
+    draw_corner(x - 8, y - 8, theme->border);
+    rdpq_mode_pop();
+}
+
 void ui_theme_draw_header(void) {
     const ui_theme_t *theme = ui_theme();
     if (!theme->header) {
@@ -148,6 +201,20 @@ void ui_theme_draw_header(void) {
     rdpq_set_mode_fill(theme->border);
     rdpq_fill_rectangle(VISIBLE_AREA_X0, VISIBLE_AREA_Y0 + theme->header_height - 2, VISIBLE_AREA_X1, VISIBLE_AREA_Y0 + theme->header_height);
     rdpq_mode_pop();
+
+    if (theme->card_frame) {
+        rdpq_mode_push();
+        rdpq_set_mode_fill(theme->border);
+        rdpq_fill_rectangle(VISIBLE_AREA_X0, VISIBLE_AREA_Y0, VISIBLE_AREA_X1, VISIBLE_AREA_Y0 + 2);
+        rdpq_fill_rectangle(VISIBLE_AREA_X0, VISIBLE_AREA_Y1 - 2, VISIBLE_AREA_X1, VISIBLE_AREA_Y1);
+        rdpq_fill_rectangle(VISIBLE_AREA_X0, VISIBLE_AREA_Y0, VISIBLE_AREA_X0 + 2, VISIBLE_AREA_Y1);
+        rdpq_fill_rectangle(VISIBLE_AREA_X1 - 2, VISIBLE_AREA_Y0, VISIBLE_AREA_X1, VISIBLE_AREA_Y1);
+        draw_corner(VISIBLE_AREA_X0 + 2, VISIBLE_AREA_Y0 + 2, theme->border);
+        draw_corner(VISIBLE_AREA_X1 - 14, VISIBLE_AREA_Y0 + 2, theme->border);
+        draw_corner(VISIBLE_AREA_X0 + 2, VISIBLE_AREA_Y1 - 14, theme->border);
+        draw_corner(VISIBLE_AREA_X1 - 14, VISIBLE_AREA_Y1 - 14, theme->border);
+        rdpq_mode_pop();
+    }
 
     if (emblem) {
         rdpq_mode_push();
