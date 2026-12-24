@@ -33,6 +33,8 @@ SRCS = \
 	boot/cic.c \
 	boot/igr.c \
 	boot/in_game_panel.c \
+	boot/hook_survive.c \
+	boot/hook_survive_blob.S \
 	boot/reboot.S \
 	flashcart/64drive/64drive_ll.c \
 	flashcart/64drive/64drive.c \
@@ -62,6 +64,7 @@ SRCS = \
 	menu/disk_info.c \
 	menu/fonts.c \
 	menu/hdmi.c \
+	menu/ingame_debug.c \
 	menu/id3_parser.c \
 	menu/jpeg_decoder.c \
 	menu/menu.c \

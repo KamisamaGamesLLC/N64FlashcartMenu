@@ -111,9 +111,13 @@ panel_save:
     ld      $ra, 0xE0($k0)
 
 panel_return_game:
+    lui     $k0, 0x807C
+    lw      $k0, 0x4F20($k0)
+    bnez    $k0, 1f
+    nop
     lui     $k0, 0x8000
     ori     $k0, $k0, 0x0120
-    jr      $k0
+1:  jr      $k0
     nop
 
 panel_exit_menu:

@@ -14,6 +14,7 @@
 #include "path.h"
 #include "utils/fs.h"
 #include "utils/utils.h"
+#include "ingame_debug.h"
 
 #ifndef DDIPL_LOCATION
 #define DDIPL_LOCATION          "/menu/64ddipl"
@@ -435,12 +436,20 @@ void cart_load_prepare_igr(menu_t *menu) {
 
     enable = menu->settings.igr_enabled &&
              (cart_type == CART_SC) &&
-             is_memory_expanded();
+             expansion_pak_present();
     menu->boot_params->igr_enabled = enable;
+    menu->boot_params->igr_debug = enable && menu->settings.igr_debug_enabled;
 
     if (enable) {
         flashcart_set_next_boot_mode(FLASHCART_REBOOT_MODE_MENU);
     }
+
+    ingame_debug_write(
+        menu,
+        "in-game reset",
+        enable,
+        enable ? NULL : ingame_feature_block_reason(menu, menu->settings.igr_enabled)
+    );
 }
 
 void cart_load_prepare_panel(menu_t *menu) {
@@ -452,10 +461,20 @@ void cart_load_prepare_panel(menu_t *menu) {
 
     enable = menu->settings.panel_enabled &&
              (cart_type == CART_SC) &&
-             is_memory_expanded();
+             expansion_pak_present();
     menu->boot_params->panel_enabled = enable;
+    if (enable && menu->settings.igr_debug_enabled) {
+        menu->boot_params->igr_debug = true;
+    }
 
     if (enable) {
         flashcart_set_next_boot_mode(FLASHCART_REBOOT_MODE_MENU);
     }
+
+    ingame_debug_write(
+        menu,
+        "in-game panel",
+        enable,
+        enable ? NULL : ingame_feature_block_reason(menu, menu->settings.panel_enabled)
+    );
 }

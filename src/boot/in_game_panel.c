@@ -20,7 +20,8 @@ extern const uint8_t in_game_panel_blob_start[] __attribute__((section(".data"))
 extern const uint32_t in_game_panel_blob_size __attribute__((section(".data")));
 
 bool in_game_panel_supported(void) {
-    return is_memory_expanded();
+    volatile uint32_t *os_mem_size = (volatile uint32_t *) 0x80000318;
+    return is_memory_expanded() || (*os_mem_size >= 0x00800000u);
 }
 
 bool in_game_panel_install(bool cheats_available) {

@@ -154,7 +154,7 @@ void boot (boot_params_t *params) {
         panel_installed = in_game_panel_install(params->cheat_list != NULL);
     }
 
-    bool cheats_installed = cheats_install(cic_type, params->cheat_list, params->igr_enabled, panel_installed);
+    bool cheats_installed = cheats_install(cic_type, params->cheat_list, params->igr_enabled, panel_installed, params->igr_debug);
 
     register uint32_t clear_rdram asm ("s1");
     register uint32_t skip_rdram_reset asm ("a0");
