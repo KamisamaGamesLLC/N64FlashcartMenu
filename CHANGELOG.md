@@ -14,6 +14,7 @@ Files are made available:
 	- Add a Transfer Pak manager to detect a Game Boy cartridge and back up or restore its save.
 	- Add an opt-in in-game reset combo that reboots to the menu. Default off.
 	- Document the in-game panel design. The panel itself is not enabled.
+	- Keep the in-game hook installed even if the console does not raise the cheat-engine watch exception, and log why the reset combo was not armed.
 
 - **Bug Fixes**
 	- None.
