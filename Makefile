@@ -65,6 +65,8 @@ SRCS = \
 	menu/fonts.c \
 	menu/hdmi.c \
 	menu/ingame_debug.c \
+	menu/ui_theme.c \
+	menu/panel_art.c \
 	menu/id3_parser.c \
 	menu/jpeg_decoder.c \
 	menu/menu.c \
@@ -119,6 +121,10 @@ SRCS = \
 
 FONTS = \
 	Firple-Bold.ttf
+
+IMAGES = \
+	kamisama_emblem.png \
+	kamisama_lockup.png
 
 SOUNDS_WAV = \
 	cursorsound.wav \

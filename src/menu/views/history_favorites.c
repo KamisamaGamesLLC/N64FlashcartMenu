@@ -249,7 +249,7 @@ static void draw_list(menu_t *menu, surface_t *display) {
 
     if ((selected_item >= starting_position) &&
         (selected_item < (starting_position + visible_entries))) {
-        highlight_y = VISIBLE_AREA_Y0 + TEXT_MARGIN_VERTICAL + TAB_HEIGHT + TEXT_OFFSET_VERTICAL +
+        highlight_y = VISIBLE_AREA_Y0 + ui_theme_header_height() + TEXT_MARGIN_VERTICAL + TAB_HEIGHT + TEXT_OFFSET_VERTICAL +
                       ((selected_item - starting_position) * BOOKKEEPING_ENTRY_HEIGHT);
 
         ui_components_box_draw(
@@ -317,7 +317,7 @@ static void draw_list(menu_t *menu, surface_t *display) {
         },
         FNT_DEFAULT,
         VISIBLE_AREA_X0 + TEXT_MARGIN_HORIZONTAL,
-        VISIBLE_AREA_Y0 + TEXT_MARGIN_VERTICAL + TAB_HEIGHT +  TEXT_OFFSET_VERTICAL,
+        VISIBLE_AREA_Y0 + ui_theme_header_height() + TEXT_MARGIN_VERTICAL + TAB_HEIGHT +  TEXT_OFFSET_VERTICAL,
         buffer,
         nbytes
     );           

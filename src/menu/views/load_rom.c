@@ -1,5 +1,6 @@
 #include "../bookkeeping.h"
 #include "../cart_load.h"
+#include "../panel_art.h"
 #include "../ingame_debug.h"
 #include "../datel_codes.h"
 #include "../rom_info.h"
@@ -1319,6 +1320,17 @@ static void load (menu_t *menu) {
     menu->boot_params->clear_rdram = menu->load.rom_info.settings.clear_rdram_enabled;
     cart_load_prepare_igr(menu);
     cart_load_prepare_panel(menu);
+
+    /* Capture art while the load screen still holds the decoded image. Boot must not touch the SD card. */
+    if (menu->boot_params->panel_enabled) {
+        if (boxart && boxart->image && !boxart->loading) {
+            panel_art_capture_surface(boxart->image);
+        } else {
+            panel_art_capture_emblem();
+        }
+    } else {
+        panel_art_clear();
+    }
 }
 
 /**

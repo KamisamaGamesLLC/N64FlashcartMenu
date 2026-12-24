@@ -5,6 +5,7 @@
 #include "cheats.h"
 #include "cic.h"
 #include "in_game_panel.h"
+#include "menu/panel_art.h"
 #include "reboot.h"
 
 /**
@@ -152,6 +153,9 @@ void boot (boot_params_t *params) {
     bool panel_installed = false;
     if (params->panel_enabled) {
         panel_installed = in_game_panel_install(params->cheat_list != NULL);
+        if (panel_installed && panel_art_ready()) {
+            in_game_panel_install_art(panel_art_pixels(), PANEL_ART_WIDTH, PANEL_ART_HEIGHT);
+        }
     }
 
     bool cheats_installed = cheats_install(cic_type, params->cheat_list, params->igr_enabled, panel_installed, params->igr_debug);

@@ -2,14 +2,19 @@
 #include "../../flashcart/flashcart.h"
 #include "../shadow_cpak.h"
 #include "views.h"
+#include "../ui_theme.h"
 #include <stdlib.h>
 #include <string.h>
 
 
 
+static int splash_frames = 0;
+
 static void draw (menu_t *menu, surface_t *d) {
-    rdpq_attach_clear(d, NULL);
+    rdpq_attach(d, NULL);
+    ui_theme_draw_splash();
     rdpq_detach_show();
+    (void) menu;
 }
 
 static char low_space_warning[256];
@@ -104,16 +109,19 @@ void view_startup_init (menu_t *menu) {
     }
 #endif
     
-    if (menu->settings.first_run) {
-        menu->settings.first_run = false;
-        settings_save(&menu->settings);
-        menu->next_mode = MENU_MODE_CREDITS;
-    }
-    else {
-        menu->next_mode = MENU_MODE_BROWSER;
-    }
+    splash_frames = 0;
 }
 
 void view_startup_display (menu_t *menu, surface_t *display) {
     draw(menu, display);
+    if (++splash_frames < 45) {
+        return;
+    }
+    if (menu->settings.first_run) {
+        menu->settings.first_run = false;
+        settings_save(&menu->settings);
+        menu->next_mode = MENU_MODE_CREDITS;
+    } else {
+        menu->next_mode = MENU_MODE_BROWSER;
+    }
 }

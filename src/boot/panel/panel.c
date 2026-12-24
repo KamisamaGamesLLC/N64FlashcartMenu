@@ -148,21 +148,48 @@ static void draw_panel(void) {
     uint32_t width = *reg(VI_WIDTH);
     uint32_t type = cr & 3u;
     uint32_t bpp = (type == 3u) ? 4u : 2u;
-    uint32_t bg = (bpp == 4u) ? 0x000000C0u : 0x0001u;
+    uint32_t bg = (bpp == 4u) ? 0x141010FFu : 0x1085u;
     uint32_t fg = (bpp == 4u) ? 0xFFFFFFFFu : 0xFFFFu;
-    uint32_t hi = (bpp == 4u) ? 0xF0C000FFu : 0x07FFu;
+    uint32_t hi = (bpp == 4u) ? 0xE5533DFFu : 0xE28Fu;
 
     if ((origin == 0) || (width < 160) || (width > 640) || ((type != 2u) && (type != 3u))) {
         return;
     }
 
-    fill_rect(origin, width, bpp, 40, 48, 200, 90, bg);
-    draw_text(origin, width, bpp, 52, 58, "RESUME", selected == 0 ? hi : fg);
+    fill_rect(origin, width, bpp, 36, 40, 248, 112, bg);
+    fill_rect(origin, width, bpp, 36, 40, 248, 2, hi);
+    fill_rect(origin, width, bpp, 36, 150, 248, 2, hi);
+
+    {
+        volatile uint32_t *art = (volatile uint32_t *) 0xA07E2000u;
+        if (art[0] == 0x41525431u) {
+            int art_w = (int) art[1];
+            int art_h = (int) art[2];
+            volatile uint16_t *pixels = (volatile uint16_t *) 0xA07E2010u;
+            if ((art_w > 0) && (art_h > 0) && (art_w <= 80) && (art_h <= 112)) {
+                for (int y = 0; y < art_h; y++) {
+                    for (int x = 0; x < art_w; x++) {
+                        uint16_t pixel = pixels[y * art_w + x];
+                        uint32_t color = pixel;
+                        if (bpp == 4u) {
+                            uint32_t r = ((pixel >> 11) & 31u) * 255u / 31u;
+                            uint32_t g = ((pixel >> 6) & 31u) * 255u / 31u;
+                            uint32_t b = ((pixel >> 1) & 31u) * 255u / 31u;
+                            color = (r << 24) | (g << 16) | (b << 8) | 0xFFu;
+                        }
+                        plot(origin, width, bpp, 44 + x, 52 + y, color);
+                    }
+                }
+            }
+        }
+    }
+
+    draw_text(origin, width, bpp, 120, 58, "RESUME", selected == 0 ? hi : fg);
     if (panel_cheats_available) {
-        draw_text(origin, width, bpp, 52, 74, panel_cheats_enabled ? "CHEATS ON" : "CHEATS OFF", selected == 1 ? hi : fg);
-        draw_text(origin, width, bpp, 52, 90, "EXIT", selected == 2 ? hi : fg);
+        draw_text(origin, width, bpp, 120, 78, panel_cheats_enabled ? "CHEATS ON" : "CHEATS OFF", selected == 1 ? hi : fg);
+        draw_text(origin, width, bpp, 120, 98, "EXIT", selected == 2 ? hi : fg);
     } else {
-        draw_text(origin, width, bpp, 52, 74, "EXIT", selected == 1 ? hi : fg);
+        draw_text(origin, width, bpp, 120, 78, "EXIT", selected == 1 ? hi : fg);
     }
 }
 

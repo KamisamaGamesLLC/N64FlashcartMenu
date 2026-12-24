@@ -24,6 +24,7 @@
 #include "settings.h"
 #include "shadow_cpak.h"
 #include "sound.h"
+#include "ui_theme.h"
 #include "usb_comm.h"
 #include "utils/fs.h"
 #include "views/views.h"
@@ -82,6 +83,7 @@ static void menu_init (boot_params_t *boot_params) {
     path_push(path, MENU_SETTINGS_FILE);
     settings_init(path_get(path));
     settings_load(&menu->settings);
+    ui_theme_set(menu->settings.ui_theme);
     path_pop(path);
 
     path_push(path, MENU_ROM_LOAD_HISTORY_FILE);
@@ -127,6 +129,8 @@ static void menu_init (boot_params_t *boot_params) {
     path_push(path, MENU_CUSTOM_FONT_FILE);
     fonts_init(path_get(path));
     path_pop(path);
+
+    ui_theme_init();
 
     // path_push(path, MENU_CUSTOM_BGM_FILE);
     // bgm_init(path_get(path));
