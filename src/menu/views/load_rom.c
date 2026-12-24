@@ -1,5 +1,6 @@
 #include "../bookkeeping.h"
 #include "../cart_load.h"
+#include "../ingame_debug.h"
 #include "../datel_codes.h"
 #include "../rom_info.h"
 #include "../sound.h"
@@ -8,12 +9,15 @@
 #include "utils/fs.h"
 #include "../ui_components/constants.h"
 #include "views.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 static bool show_extra_info_message = false;
 static bool show_advanced_info_message = false;
 static bool show_expansion_pak_warning = false;
+static bool show_igr_warning = false;
+static char igr_warning_text[160];
 static bool show_shadow_cpak_warning;
 static bool launch_without_shadow_cpak;
 static bool boot_without_cheats = false;
@@ -862,6 +866,17 @@ static void process (menu_t *menu) {
         return;
     }
 
+    if (show_igr_warning) {
+        if (menu->actions.enter) {
+            show_igr_warning = false;
+            menu->load_pending.rom_file = true;
+        } else if (menu->actions.back) {
+            show_igr_warning = false;
+            sound_play_effect(SFX_EXIT);
+        }
+        return;
+    }
+
     if (show_expansion_pak_warning) {
         if (menu->actions.enter) {
             show_expansion_pak_warning = false;
@@ -887,6 +902,15 @@ static void process (menu_t *menu) {
     if (menu->actions.enter) {
         if (rom_requires_missing_expansion_pak(menu)) {
             show_expansion_pak_warning = true;
+            sound_play_effect(SFX_ERROR);
+        } else if (menu->settings.igr_enabled && ingame_feature_block_reason(menu, true)) {
+            snprintf(
+                igr_warning_text,
+                sizeof(igr_warning_text),
+                "In-Game Reset is On, but it cannot start:\n%s.\n\nA: Launch anyway, B: Cancel",
+                ingame_feature_block_reason(menu, true)
+            );
+            show_igr_warning = true;
             sound_play_effect(SFX_ERROR);
         } else if (rom_has_enabled_cheats_available(menu)) {
             ui_components_context_menu_show(&cheats_load_confirm_menu);
@@ -1102,6 +1126,9 @@ static void draw (menu_t *menu, surface_t *d) {
             }
         }
 
+        if (show_igr_warning) {
+            ui_components_messagebox_draw("%s", igr_warning_text);
+        }
         if (show_expansion_pak_warning) {
             ui_components_messagebox_draw(
                 "This ROM requires an Expansion Pak\n"
@@ -1333,6 +1360,7 @@ static void deinit (void) {
 
 
 void view_load_rom_init (menu_t *menu) {
+    show_igr_warning = false;
     // Must run unconditionally before any rom_info_free_meta()/rom_config_load() below:
     // metadata_image_names may hold borrowed pointers into the ROM metadata about to be
     // freed/replaced (e.g. on the Datel code editor return path, which skips deinit()).

@@ -39,6 +39,7 @@ typedef struct {
     uint32_t *cheat_list; /**< Pointer to the cheat list */
     bool clear_rdram; /**< Zero RDRAM before handing off to IPL3 */
     bool igr_enabled; /**< In-game reset combo enabled */
+    bool igr_debug; /**< Show in-game hook diagnostics */
 } boot_params_t;
 
 /**

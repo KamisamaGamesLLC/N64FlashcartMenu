@@ -83,6 +83,9 @@ typedef struct {
     /** @brief Enable the in-game reset combo. Default off. */
     bool igr_enabled;
 
+    /** @brief Write in-game hook diagnostics and show the hook marker. Default on. */
+    bool igr_debug_enabled;
+
 #ifdef FEATURE_AUTOLOAD_ROM_ENABLED
     /** @brief Enable the ability to bypass the menu and instantly load a ROM on power and reset button */
     bool rom_autoload_enabled;
