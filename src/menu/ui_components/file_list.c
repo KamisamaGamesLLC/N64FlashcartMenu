@@ -134,6 +134,7 @@ void ui_components_file_list_draw(
     const char *empty_message
 ) {
     int starting_position = 0;
+    bool show_scrollbar = entries > visible_items;
     int header_height = column_header ? TAB_HEIGHT : 0;
     int list_x0, list_y0, list_x1, list_y1;
     ui_theme_list_rect(&list_x0, &list_y0, &list_x1, &list_y1);
@@ -141,7 +142,8 @@ void ui_components_file_list_draw(
     int header_y = list_y0 + TEXT_OFFSET_VERTICAL;
     int name_y = header_y + header_height;
     int size_column_width = show_size ? 72 : 0;
-    int name_width = (list_x1 - list_x0) - LIST_SCROLLBAR_WIDTH - (TEXT_MARGIN_HORIZONTAL * 2) - size_column_width;
+    int scrollbar_width = show_scrollbar ? LIST_SCROLLBAR_WIDTH : 0;
+    int name_width = (list_x1 - list_x0) - scrollbar_width - (TEXT_MARGIN_HORIZONTAL * 2) - size_column_width;
     int fit_rows = ui_theme_list_visible_rows();
     if (visible_items > fit_rows) {
         visible_items = fit_rows;
@@ -184,16 +186,18 @@ void ui_components_file_list_draw(
             header_y,
             column_header
         );
-        ui_components_scrollbar_draw(
-            LIST_SCROLLBAR_X,
-            LIST_SCROLLBAR_Y + header_height,
-            LIST_SCROLLBAR_WIDTH,
-            LIST_SCROLLBAR_HEIGHT - header_height,
-            selected,
-            entries,
-            visible_items
-        );
-    } else {
+        if (show_scrollbar) {
+            ui_components_scrollbar_draw(
+                list_x1 - LIST_SCROLLBAR_WIDTH,
+                list_y0 + header_height,
+                LIST_SCROLLBAR_WIDTH,
+                list_y1 - list_y0 - header_height,
+                selected,
+                entries,
+                visible_items
+            );
+        }
+    } else if (show_scrollbar) {
         ui_components_scrollbar_draw(
             list_x1 - LIST_SCROLLBAR_WIDTH,
             list_y0,
@@ -322,12 +326,12 @@ void ui_components_file_list_draw(
         ui_components_box_draw(
             list_x0,
             highlight_y,
-            list_x1 - LIST_SCROLLBAR_WIDTH,
+            list_x1 - scrollbar_width,
             highlight_y + highlight_height,
             FILE_LIST_HIGHLIGHT_COLOR
         );
 
-        rdpq_set_scissor(list_x0, list_y0, list_x1 - LIST_SCROLLBAR_WIDTH, list_y1);
+        rdpq_set_scissor(list_x0, list_y0, list_x1 - scrollbar_width, list_y1);
         rdpq_paragraph_render(
             layout,
             name_x,
@@ -416,7 +420,7 @@ void ui_components_file_list_draw(
         if (show_size) {
             rdpq_paragraph_builder_begin(
                 &(rdpq_textparms_t) {
-                    .width = list_x1 - list_x0 - LIST_SCROLLBAR_WIDTH - (TEXT_MARGIN_HORIZONTAL * 2),
+                    .width = list_x1 - list_x0 - scrollbar_width - (TEXT_MARGIN_HORIZONTAL * 2),
                     .height = list_y1 - name_y,
                     .align = ALIGN_RIGHT,
                     .wrap = WRAP_ELLIPSES,
@@ -448,7 +452,7 @@ void ui_components_file_list_draw(
 
             layout = rdpq_paragraph_builder_end();
 
-            rdpq_set_scissor(list_x0, list_y0, list_x1 - LIST_SCROLLBAR_WIDTH, list_y1);
+            rdpq_set_scissor(list_x0, list_y0, list_x1 - scrollbar_width, list_y1);
             rdpq_paragraph_render(
                 layout,
                 list_x0 + TEXT_MARGIN_HORIZONTAL,

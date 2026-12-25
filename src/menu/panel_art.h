@@ -1,7 +1,7 @@
 #ifndef PANEL_ART_H__
 #define PANEL_ART_H__
 
-#include <libdragon.h>
+#include <rdk.h>
 #include <stdbool.h>
 #include <stdint.h>
 

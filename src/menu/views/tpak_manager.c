@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <string.h>
-#include <libdragon.h>
+#include <rdk.h>
 
 #include "../sound.h"
 #include "../tpak_save.h"

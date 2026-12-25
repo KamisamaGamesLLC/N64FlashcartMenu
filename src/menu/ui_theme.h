@@ -1,7 +1,7 @@
 #ifndef UI_THEME_H__
 #define UI_THEME_H__
 
-#include <libdragon.h>
+#include <rdk.h>
 #include <stdbool.h>
 
 typedef enum {

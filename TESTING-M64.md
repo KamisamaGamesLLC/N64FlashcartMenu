@@ -1,6 +1,6 @@
 # ModRetro M64 combined test checklist
 
-Use `sc64menu.n64` from the `m64-combined-preview-6` prerelease.
+Use `sc64menu.n64` from the `m64-combined-preview-7` prerelease. This build is upstream V0.4.0 plus the fork features.
 
 ## Before you start
 
@@ -41,6 +41,21 @@ Use `sc64menu.n64` from the `m64-combined-preview-6` prerelease.
 - Confirm a retail game writes `boxart_front.png` and `screenshot.png` under the four game-code folders.
 - Confirm a hack or homebrew ROM writes under `menu/metadata/homebrew/`.
 
+## ROM patches
+
+- Put a matching `.ips`, `.bps`, or `.xdelta` patch next to a ROM, or open the patch from the browser.
+- Choose the ROM if asked, then confirm the patch screen. It should use the Card frame, and the text should stay readable.
+- Launch the patched game and confirm it boots. If the menu offers to save the patched ROM, try that once and confirm the new file appears.
+- Press B to leave the patch screen and confirm the original ROM is unchanged.
+
+## Controller Pak Shadow
+
+- Leave Shadow Controller Pak off and confirm a normal Controller Pak still works in the Controller Pak manager.
+- Turn Settings > General > Shadow Controller Pak on. Reboot the menu with a Controller Pak inserted.
+- Confirm the menu finishes the shadow backup without an error, then launch a game that uses the Controller Pak.
+- Return to the menu and confirm the pak contents are still there. If the menu reports a recovery message, note the exact text.
+- With Shadow on, also try In-Game Reset and the In-Game Panel once. Those hooks use the top of Expansion Pak RAM, and Shadow should not stop them from installing.
+
 ## In-game panel and reset
 
 - Turn **In-Game Panel**, **In-Game Reset**, and **In-Game Debug** on.
@@ -51,3 +66,6 @@ Use `sc64menu.n64` from the `m64-combined-preview-6` prerelease.
 - Card theme readability on a CRT and on M64 HDMI
 - Screenshot background load time while browsing
 - Scraper downloads, which need a PC and network access
+- ROM patch apply and save on M64
+- Controller Pak Shadow backup, restore, and recovery on M64
+- Reality Development Kit build behavior on the M64, including the in-game hook

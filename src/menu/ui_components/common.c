@@ -97,6 +97,17 @@ void ui_components_layout_draw_tabbed (void) {
 void ui_components_layout_draw (void) {
     ui_theme_draw_header();
     ui_theme_draw_footer();
+
+    if (ui_theme()->card_frame) {
+        ui_theme_draw_list_panel();
+        ui_components_box_draw(VISIBLE_AREA_X0, VISIBLE_AREA_Y0, VISIBLE_AREA_X0 + 2, VISIBLE_AREA_Y1, BORDER_COLOR);
+        ui_components_box_draw(VISIBLE_AREA_X1 - 2, VISIBLE_AREA_Y0, VISIBLE_AREA_X1, VISIBLE_AREA_Y1, BORDER_COLOR);
+        ui_components_box_draw(VISIBLE_AREA_X0, VISIBLE_AREA_Y0, VISIBLE_AREA_X1, VISIBLE_AREA_Y0 + 2, BORDER_COLOR);
+        ui_components_box_draw(VISIBLE_AREA_X0, VISIBLE_AREA_Y1 - 2, VISIBLE_AREA_X1, VISIBLE_AREA_Y1, BORDER_COLOR);
+        ui_components_box_draw(VISIBLE_AREA_X0, LAYOUT_ACTIONS_SEPARATOR_Y, VISIBLE_AREA_X1, LAYOUT_ACTIONS_SEPARATOR_Y + 2, BORDER_COLOR);
+        return;
+    }
+
     ui_components_border_draw(
         VISIBLE_AREA_X0,
         VISIBLE_AREA_Y0 + ui_theme_header_height(),
