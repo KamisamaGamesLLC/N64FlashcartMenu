@@ -43,6 +43,7 @@ static settings_t init = {
     .igr_debug_enabled = true,
     .ui_theme = 2,
     .browser_screenshot_background = false,
+    .background_mode = BACKGROUND_MODE_KAMISAMA,
 };
 
 
@@ -103,6 +104,10 @@ void settings_load (settings_t *settings) {
     settings->igr_debug_enabled = ini_get_bool(ini, "menu", "igr_debug_enabled", init.igr_debug_enabled);
     settings->ui_theme = ini_get_int(ini, "menu", "ui_theme", init.ui_theme);
     settings->browser_screenshot_background = ini_get_bool(ini, "menu", "browser_screenshot_background", init.browser_screenshot_background);
+    settings->background_mode = ini_get_int(ini, "menu", "background_mode", init.background_mode);
+    if (settings->background_mode < BACKGROUND_MODE_KAMISAMA || settings->background_mode > BACKGROUND_MODE_NONE) {
+        settings->background_mode = BACKGROUND_MODE_KAMISAMA;
+    }
 
     ini_free(ini);
 }
@@ -144,6 +149,7 @@ void settings_save (settings_t *settings) {
     ini_set_bool(ini, "menu", "igr_debug_enabled", settings->igr_debug_enabled);
     ini_set_int(ini, "menu", "ui_theme", settings->ui_theme);
     ini_set_bool(ini, "menu", "browser_screenshot_background", settings->browser_screenshot_background);
+    ini_set_int(ini, "menu", "background_mode", settings->background_mode);
     // ini_set_bool(ini, "menu_beta_flag", "rumble_enabled", settings->rumble_enabled);
 
     if (!ini_save(ini, settings_path)) {

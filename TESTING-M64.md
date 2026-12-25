@@ -10,7 +10,7 @@ Use `sc64menu.n64` from the `m64-combined-preview-6` prerelease.
 
 ## Card theme
 
-- Boot the menu. The default look should be **Kamisama Card**: dark background, orange-red frame, emblem, and nameplate.
+- Boot the menu. The default look should be **Kamisama Card**: the dark Kamisama card-table background, orange-red frame, emblem, and nameplate. A previously saved SummerCart or other custom background should not appear.
 - Settings > General > Theme can switch to **Kamisama** or **Original**, then back to **Kamisama Card**.
 - Text should stay readable on the TV or HDMI output.
 - On the file browser, the card frame, nameplate, and tabs should line up, with the whole card inside the TV safe area.
@@ -22,14 +22,17 @@ Use `sc64menu.n64` from the `m64-combined-preview-6` prerelease.
 
 - Run the box art helper so a game gets `menu/metadata/.../screenshot.png`.
 - Open that ROM's load screen. The screenshot should appear behind the card, dimmed, with the game info still readable.
-- If the game has no screenshot, the menu should fall back to your normal background, then the plain card background.
+- If the game has no screenshot, the menu should fall back to the Background setting: the Kamisama card table by default, a custom image only if Background is Custom image, or a plain dark fill if Background is None.
 - Browser screenshots are off by default. Turn on Settings > General > Browser Screenshots, rest on a ROM for about a third of a second, and confirm the screenshot appears without making scrolling stutter.
 - The in-game panel should still show the small box-art thumbnail or the emblem. It does not show the full screenshot.
 
 ## Set a background
 
-- Copy `kamisama_card_table.png` or `kamisama_plain.png` to the SD card.
-- Open the image in the menu, press A, then A again to set it as the background.
+- On first boot, Settings > General > Background should say **Kamisama**, and the card-table background should show even if an older custom background is still on the SD card.
+- Set Background to **Custom image**. The previously saved picture should appear. Set it back to **Kamisama**. The old picture should disappear from the screen and stay on the card.
+- Set Background to **None**. The menu should use a plain dark fill. Set it back to **Kamisama**.
+- To save a new custom picture, copy an image to the SD card, open it, press A, then A again. Background should switch to Custom image.
+- Manual fallback: the saved picture is `sd:/menu/cache/background.data`. The choice is `background_mode` in `sd:/menu/config.ini` (`0` Kamisama, `1` Custom image, `2` None). Deleting `background.data` removes the saved picture. Setting `background_mode = 0` shows the Kamisama card table again.
 
 ## Box art helper
 
