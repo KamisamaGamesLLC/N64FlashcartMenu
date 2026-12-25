@@ -32,6 +32,7 @@ SRCS = \
 	boot/cheats.c \
 	boot/cic.c \
 	boot/igr.c \
+	boot/in_game_panel.c \
 	boot/hook_survive.c \
 	boot/hook_survive_blob.S \
 	boot/reboot.S \
