@@ -393,15 +393,29 @@ static void draw(menu_t *menu, surface_t *display) {
         }
     }
 
-    ui_components_actions_bar_text_draw(
-        STL_DEFAULT,
-        ALIGN_CENTER, VALIGN_TOP,
-        "▼/▲ Scroll | ◀ Tabs ▶\n"
-        "%s",
-        ctime(&menu->current_time)
-    );    
+    if (ui_theme()->card_frame) {
+        char clock[32] = "";
+        if (menu->current_time >= 0) {
+            snprintf(clock, sizeof(clock), "%s", ctime(&menu->current_time));
+            clock[strcspn(clock, "\n")] = '\0';
+        }
+        ui_theme_footer_set(
+            (tab_context == BOOKKEEPING_TAB_CONTEXT_FAVORITE)
+                ? "A Load|B Back|C Fast scroll|Tabs|R Remove"
+                : "A Load|B Back|C Fast scroll|Tabs",
+            clock
+        );
+    } else {
+        ui_components_actions_bar_text_draw(
+            STL_DEFAULT,
+            ALIGN_CENTER, VALIGN_TOP,
+            "▼/▲ Scroll | ◀ Tabs ▶\n"
+            "%s",
+            ctime(&menu->current_time)
+        );
+    }    
 
-    rdpq_detach_show();   
+    ui_components_show();   
 }
 
 void view_favorite_init (menu_t *menu) {

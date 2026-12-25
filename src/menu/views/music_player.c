@@ -1224,7 +1224,7 @@ static void draw (menu_t *menu, surface_t *d) {
         playback_mode_name[playback_mode]
     );
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 static void deinit (void) {
@@ -1281,7 +1281,7 @@ static void draw_loading_screen (surface_t *d) {
     if (idx > max_idx) idx = max_idx;
     ui_components_loader_draw(loading_progress[idx], "Loading...");
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 /** Perform one loading step per frame. Returns true when fully loaded. */

@@ -13,7 +13,7 @@ static int splash_frames = 0;
 static void draw (menu_t *menu, surface_t *d) {
     rdpq_attach(d, NULL);
     ui_theme_draw_splash();
-    rdpq_detach_show();
+    ui_components_show();
     (void) menu;
 }
 
@@ -26,7 +26,7 @@ static void draw_shadow_cpak_progress(float progress, const char *operation) {
         rdpq_attach(display, NULL);
         ui_components_background_draw();
         ui_components_loader_draw(progress, operation);
-        rdpq_detach_show();
+        ui_components_show();
     }
 }
 

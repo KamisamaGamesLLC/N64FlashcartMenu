@@ -34,7 +34,7 @@ static void draw_preparing_patched_rom(float progress) {
         rdpq_attach(display, NULL);
         ui_components_background_draw();
         ui_components_loader_draw(progress, "Preparing patched ROM file...");
-        rdpq_detach_show();
+        ui_components_show();
     }
 }
 
@@ -573,7 +573,7 @@ static void draw_saving_patched_rom(float progress) {
         rdpq_attach(display, NULL);
         ui_components_background_draw();
         ui_components_loader_draw(progress, "Copying patched ROM to SD...");
-        rdpq_detach_show();
+        ui_components_show();
     }
 }
 
@@ -584,7 +584,7 @@ static void draw_progress(float progress) {
         rdpq_attach(display, NULL);
         ui_components_background_draw();
         ui_components_loader_draw(progress, "Loading ROM...");
-        rdpq_detach_show();
+        ui_components_show();
     }
 }
 
@@ -595,7 +595,7 @@ static void draw_creating_save(float progress) {
         rdpq_attach(display, NULL);
         ui_components_background_draw();
         ui_components_loader_draw(progress, "Creating initial save file...");
-        rdpq_detach_show();
+        ui_components_show();
     }
 }
 
@@ -606,7 +606,7 @@ static void draw_applying_patch(float progress) {
         rdpq_attach(display, NULL);
         ui_components_background_draw();
         ui_components_loader_draw(progress, "Applying ROM patch...");
-        rdpq_detach_show();
+        ui_components_show();
     }
 }
 
@@ -616,7 +616,7 @@ static void draw_checking_patch(float progress) {
         rdpq_attach(display, NULL);
         ui_components_background_draw();
         ui_components_loader_draw(progress, "Checking patch compatibility...");
-        rdpq_detach_show();
+        ui_components_show();
     }
 }
 
@@ -742,7 +742,7 @@ static void draw(menu_t *menu, surface_t *display) {
         ui_components_context_menu_draw(get_options_context_menu(menu));
     }
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 static void load(menu_t *menu) {

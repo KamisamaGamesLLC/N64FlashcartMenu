@@ -20,7 +20,7 @@ static size_t mz_zip_file_write_callback(void *pOpaque, mz_uint64 ofs, const voi
 
         ui_components_loader_draw(progress, "Extracting file...");  
 
-        rdpq_detach_show();
+        ui_components_show();
     }
 
     return n;
@@ -118,7 +118,7 @@ static void draw (menu_t *menu, surface_t *d) {
         );
     }
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 

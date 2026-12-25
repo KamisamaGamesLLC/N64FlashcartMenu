@@ -1,6 +1,6 @@
 # ModRetro M64 combined test checklist
 
-Use `sc64menu.n64` from the `m64-combined-preview-10` prerelease. This build is upstream V0.4.0 plus the fork features.
+Use `sc64menu.n64` from the `m64-combined-preview-11` prerelease. This build is upstream V0.4.0 plus the fork features.
 
 ## Before you start
 
@@ -10,14 +10,18 @@ Use `sc64menu.n64` from the `m64-combined-preview-10` prerelease. This build is 
 
 ## Card theme
 
-- Boot the menu. The default look should be **Kamisama Card**: maroon lattice background, gold header, and the emblem with the Kamisama Games name. A previously saved SummerCart or other custom background should not appear.
-- The file browser should open as a list on the left and one preview card on the right. D-pad up and down move the list. Left and Right still change tabs.
+- Boot the menu. The default look should be **Kamisama Card**: maroon lattice background, gold header, and a legible emblem with the Kamisama Games name. A previously saved SummerCart or other custom background should not appear.
+- The file browser should open as a list on the left and one preview card on the right. The list should be wide enough to read most names. D-pad up and down move the list. Left and Right still change tabs.
+- The footer should be one legend: A Load, B Back, C fast scroll, Tabs, START Settings, R Options. The colored marks must sit beside those labels, not on top of the old hint text. The date can sit on the right.
+- The Files / History / Favorites tabs should stay inside the card frame.
 - Open a folder with A. Press B to go back. The cursor should return to that folder, the same way the original list browser does.
-- A US or EU cover should appear on the preview card at native size after the cursor rests for about a quarter second. A Japanese portrait cover should use a taller card.
+- Hold Down through a folder of games with PNG covers. The list should keep moving. A cover should appear only after the cursor rests for about a third of a second.
+- For faster covers, run `python3 boxart_scraper.py --convert-metadata /path/to/sd/menu/metadata` so each folder also has `boxart_front.sprite`. The menu prefers that file.
+- A US or EU cover should appear on the preview card at native size. The caption under the art should show the game name. A Japanese portrait cover should use a taller card.
 - Highlight a folder. The preview card should show a gold folder and, after a short pause, the item count.
 - A ROM with no `boxart_front.png` should show the game name, wrapped, on a maroon card with the emblem sprite behind the name. The emblem must not appear as an empty box.
 - History and Favorites should use the same list and preview card.
-- Open a ROM. The details card should use a gold highlight, and the info rows should have thin divider lines.
+- Open Super Mario 64. The details card should show the box art, the game name in the caption, and a maroon info panel with gold border. Each row should show a label on the left and a value on the right: Region, Save type, Size, Cheats, Last played, Game code. The button should say **Play Game**. The footer should list A Launch, B Back, START Adv. Info, Change image, L/Z Extra info, and R Adv. options.
 - Settings > General > Theme can switch to **Kamisama** or **Original**, then back to **Kamisama Card**. Original and Kamisama keep the full-width list.
 - Text should stay readable on the TV or HDMI output.
 - On the file browser, the card frame, nameplate, and tabs should line up, with the whole card inside the TV safe area.
@@ -68,13 +72,20 @@ Use `sc64menu.n64` from the `m64-combined-preview-10` prerelease. This build is 
 ## In-game panel and reset
 
 - Turn **In-Game Panel**, **In-Game Reset**, and **In-Game Debug** on.
-- Launch a game, look for the red hook marker, open the panel with L+R+Z+Start, and reset with L+R+Z+A+B+Start.
+- Launch Super Mario 64 from the file browser.
+- After the game starts, look at `sd:/menu/ingame_boot.txt`. It should say `hook_installed=yes`, `ipl3_patched=yes`, and include the CIC, the IPL3 bytes before and after the patch, and the panel checksum.
+- If the hook is running, a red block should appear in the top-left of the game picture. It should stay visible at both 320 and 640 widths.
+- Open the panel with L+R+Z+Start. The marker should turn yellow while the combo is held. Resume, then reset with L+R+Z+A+B+Start.
+- Repeat the launch from History, from Favorites, and from a patched ROM if you have one. Each launch should rewrite `ingame_boot.txt`.
+- If the marker never appears, keep `ingame_boot.txt` and `ingame_debug.txt` and note whether the game itself started.
 - Launch a ROM hack that has no box art, with the panel on. The menu should start the game and must not show an assertion about `kamisama_emblem.sprite`. The panel can show the emblem thumbnail.
 
 ## Not verified without hardware
 
 - Card theme readability on a CRT and on M64 HDMI
 - Preview-card load time while browsing, with PNG covers and with sprite covers
+- In-game hook install, red marker, panel, and reset on the M64
+- Contents of `sd:/menu/ingame_boot.txt` after a real launch
 - Folder enter, back, and remembered cursor position on M64
 - Scraper downloads, which need a PC and network access
 - ROM patch apply and save on M64

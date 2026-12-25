@@ -116,7 +116,7 @@ static bool restore_controller_pak_note(int controller) {
     
     ui_components_layout_draw();
     ui_components_loader_draw(0, "Restoring Controller Pak note...");
-    rdpq_detach_show();
+    ui_components_show();
 
     char buffer[4096];
     size_t bytesRead;
@@ -201,7 +201,7 @@ static void draw (menu_t *menu, surface_t *d) {
     );
 
     if (start_note_restore) {
-        rdpq_detach_show();
+        ui_components_show();
         if (restore_controller_pak_note(controller_selected) && !failure_message_note[0]) {
             menu->next_mode = MENU_MODE_BROWSER;
         } 
@@ -210,7 +210,7 @@ static void draw (menu_t *menu, surface_t *d) {
         
     }
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 void view_controller_pak_note_dump_info_init (menu_t *menu) {

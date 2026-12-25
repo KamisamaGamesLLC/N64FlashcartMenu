@@ -24,7 +24,7 @@ static void draw (menu_t *menu, surface_t *d) {
         (menu->flashcart_err == FLASHCART_ERR_OUTDATED) ? firmware_message : ""
     );
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 

@@ -1,6 +1,7 @@
 #include <errno.h>
 #include <miniz.h>
 #include <miniz_zip.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -821,7 +822,14 @@ static void draw (menu_t *menu, surface_t *d) {
         menu->browser.entries == 0 ? STL_GRAY : STL_DEFAULT
     );
 
-    if (menu->current_time >= 0) {
+    if (ui_theme()->card_frame) {
+        char clock[32] = "";
+        if (menu->current_time >= 0) {
+            snprintf(clock, sizeof(clock), "%s", ctime(&menu->current_time));
+            clock[strcspn(clock, "\n")] = '\0';
+        }
+        ui_theme_footer_set("A Load|B Back|C Fast scroll|Tabs|START Settings|R Options", clock);
+    } else if (menu->current_time >= 0) {
         ui_components_actions_bar_text_draw(
             STL_DEFAULT,
             ALIGN_CENTER, VALIGN_TOP,
@@ -842,7 +850,7 @@ static void draw (menu_t *menu, surface_t *d) {
 
     ui_components_context_menu_draw(&settings_context_menu);
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 

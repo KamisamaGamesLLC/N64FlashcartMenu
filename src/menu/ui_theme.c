@@ -7,9 +7,15 @@
 
 static ui_theme_id_t current_theme = UI_THEME_KAMISAMA_CARD;
 static sprite_t *emblem = NULL;
+static sprite_t *emblem_small = NULL;
 static sprite_t *lockup = NULL;
 static bool browser_split = false;
 static const char *header_label = "COLLECTION";
+static char footer_left[192];
+static char footer_center[192];
+static char footer_right[192];
+static char footer_items[256];
+static char footer_clock[40];
 
 static const ui_theme_t themes[UI_THEME_COUNT] = {
     [UI_THEME_ORIGINAL] = {
@@ -103,6 +109,10 @@ static void unload_sprites(void) {
         sprite_free(emblem);
         emblem = NULL;
     }
+    if (emblem_small) {
+        sprite_free(emblem_small);
+        emblem_small = NULL;
+    }
     if (lockup) {
         sprite_free(lockup);
         lockup = NULL;
@@ -129,6 +139,9 @@ static void load_sprites(void) {
     unload_sprites();
     if (rom_asset_available(theme->emblem_path)) {
         emblem = sprite_load(theme->emblem_path);
+    }
+    if (theme->card_frame && rom_asset_available("rom:/menu/sprites/kamisama_emblem_small.sprite")) {
+        emblem_small = sprite_load("rom:/menu/sprites/kamisama_emblem_small.sprite");
     }
     if (rom_asset_available(theme->lockup_path)) {
         lockup = sprite_load(theme->lockup_path);
@@ -246,8 +259,8 @@ void ui_theme_list_rect(int *x0, int *y0, int *x1, int *y1) {
     *x1 = full_x1;
     *y1 = LAYOUT_ACTIONS_SEPARATOR_Y - 4;
     if (browser_split && ui_theme()->card_frame) {
-        int width = full_x1 - *x0;
-        *x1 = *x0 + ((width * 60) / 100);
+        /* Keep the preview pane just wide enough for 158px art plus the card frame. */
+        *x1 = full_x1 - 188;
     }
 }
 
@@ -331,20 +344,19 @@ void ui_theme_draw_header(void) {
         rdpq_mode_pop();
     }
 
-    if (emblem) {
-        float scale = 1.0f;
-        int emblem_y = VISIBLE_AREA_Y0 + 2;
-        if (theme->header_height > 4 && emblem->height > (theme->header_height - 4)) {
-            scale = (float) (theme->header_height - 6) / (float) emblem->height;
+    {
+        sprite_t *mark = (theme->card_frame && emblem_small) ? emblem_small : emblem;
+        if (mark) {
+            int emblem_y = VISIBLE_AREA_Y0 + ((theme->header_height - mark->height) / 2);
+            if (emblem_y < VISIBLE_AREA_Y0 + 1) {
+                emblem_y = VISIBLE_AREA_Y0 + 1;
+            }
+            rdpq_mode_push();
+            rdpq_set_mode_standard();
+            rdpq_mode_alphacompare(1);
+            rdpq_sprite_blit(mark, VISIBLE_AREA_X0 + 6, emblem_y, NULL);
+            rdpq_mode_pop();
         }
-        rdpq_mode_push();
-        rdpq_set_mode_standard();
-        rdpq_mode_alphacompare(1);
-        rdpq_sprite_blit(emblem, VISIBLE_AREA_X0 + 6, emblem_y, &(rdpq_blitparms_t) {
-            .scale_x = scale,
-            .scale_y = scale,
-        });
-        rdpq_mode_pop();
     }
 
     rdpq_text_print(
@@ -382,21 +394,170 @@ void ui_theme_draw_footer(void) {
     rdpq_set_mode_fill(theme->border);
     rdpq_fill_rectangle(VISIBLE_AREA_X0, LAYOUT_ACTIONS_SEPARATOR_Y, VISIBLE_AREA_X1, LAYOUT_ACTIONS_SEPARATOR_Y + 2);
     rdpq_mode_pop();
+}
 
-    if (theme->card_frame) {
-        rdpq_set_mode_fill(RGBA32(0x30, 0xC0, 0x50, 0xFF));
-        rdpq_fill_rectangle(VISIBLE_AREA_X0 + 8, LAYOUT_ACTIONS_SEPARATOR_Y + 10, VISIBLE_AREA_X0 + 20, LAYOUT_ACTIONS_SEPARATOR_Y + 22);
-        rdpq_set_mode_fill(RGBA32(0xD0, 0x30, 0x30, 0xFF));
-        rdpq_fill_rectangle(VISIBLE_AREA_X0 + 78, LAYOUT_ACTIONS_SEPARATOR_Y + 10, VISIBLE_AREA_X0 + 90, LAYOUT_ACTIONS_SEPARATOR_Y + 22);
-        rdpq_set_mode_fill(theme->border);
-        rdpq_fill_rectangle(VISIBLE_AREA_X0 + 148, LAYOUT_ACTIONS_SEPARATOR_Y + 10, VISIBLE_AREA_X0 + 160, LAYOUT_ACTIONS_SEPARATOR_Y + 22);
-        rdpq_set_mode_fill(RGBA32(0x90, 0x90, 0x90, 0xFF));
-        rdpq_fill_rectangle(VISIBLE_AREA_X0 + 230, LAYOUT_ACTIONS_SEPARATOR_Y + 10, VISIBLE_AREA_X0 + 242, LAYOUT_ACTIONS_SEPARATOR_Y + 22);
-        rdpq_text_print(&(rdpq_textparms_t) { .width = 50, .height = 16 }, FNT_DEFAULT, VISIBLE_AREA_X0 + 24, LAYOUT_ACTIONS_SEPARATOR_Y + 8, "Play");
-        rdpq_text_print(&(rdpq_textparms_t) { .width = 50, .height = 16 }, FNT_DEFAULT, VISIBLE_AREA_X0 + 94, LAYOUT_ACTIONS_SEPARATOR_Y + 8, "Back");
-        rdpq_text_print(&(rdpq_textparms_t) { .width = 70, .height = 16 }, FNT_DEFAULT, VISIBLE_AREA_X0 + 164, LAYOUT_ACTIONS_SEPARATOR_Y + 8, "Page");
-        rdpq_text_print(&(rdpq_textparms_t) { .width = 50, .height = 16 }, FNT_DEFAULT, VISIBLE_AREA_X0 + 246, LAYOUT_ACTIONS_SEPARATOR_Y + 8, "Menu");
+void ui_theme_footer_set(const char *items, const char *clock) {
+    snprintf(footer_items, sizeof(footer_items), "%s", items ? items : "");
+    snprintf(footer_clock, sizeof(footer_clock), "%s", clock ? clock : "");
+}
+
+void ui_theme_footer_note(int align, const char *text) {
+    char *dst = footer_left;
+    if (!ui_theme()->card_frame || (text == NULL)) {
+        return;
     }
+    if (align == ALIGN_CENTER) {
+        dst = footer_center;
+    } else if (align == ALIGN_RIGHT) {
+        dst = footer_right;
+    }
+    if (dst[0] != '\0') {
+        strncat(dst, "\n", 191 - strlen(dst));
+    }
+    strncat(dst, text, 191 - strlen(dst));
+}
+
+static void footer_strip(char *text) {
+    char *src = text;
+    char *dst = text;
+    while (*src) {
+        if ((src[0] == '^') && src[1] && src[2]) {
+            src += 3;
+            continue;
+        }
+        *dst++ = *src;
+        src++;
+    }
+    *dst = '\0';
+}
+
+static int footer_text_width(const char *text) {
+    int nbytes = (int) strlen(text);
+    rdpq_paragraph_t *layout;
+    int width = 0;
+    if (nbytes <= 0) {
+        return 0;
+    }
+    layout = rdpq_paragraph_build(&(rdpq_textparms_t) { .wrap = WRAP_NONE }, FNT_DEFAULT, text, &nbytes);
+    if (layout) {
+        width = (int) layout->advance_x;
+        rdpq_paragraph_free(layout);
+    }
+    return width;
+}
+
+static color_t footer_glyph_color(const char *label) {
+    if ((label[0] == 'A') && ((label[1] == ':') || (label[1] == ' '))) {
+        return RGBA32(0x30, 0xC0, 0x50, 0xFF);
+    }
+    if ((label[0] == 'B') && ((label[1] == ':') || (label[1] == ' '))) {
+        return RGBA32(0xD0, 0x30, 0x30, 0xFF);
+    }
+    if ((label[0] == 'C') || (label[0] == 'R') || (strncmp(label, "L|Z", 3) == 0) || (label[0] == 'L')) {
+        return ui_theme()->border;
+    }
+    return RGBA32(0x90, 0x90, 0x90, 0xFF);
+}
+
+static void footer_draw_item(int *x, int baseline, const char *label) {
+    int glyph = 10;
+    int width;
+    if ((label == NULL) || (label[0] == '\0')) {
+        return;
+    }
+    width = footer_text_width(label);
+    rdpq_set_mode_fill(footer_glyph_color(label));
+    rdpq_fill_rectangle(*x, baseline - 11, *x + glyph, baseline - 1);
+    rdpq_text_print(NULL, FNT_DEFAULT, *x + glyph + 4, baseline, label);
+    *x += glyph + 4 + width + 12;
+}
+
+static void footer_add_lines(char *dst, size_t dst_size, const char *src) {
+    char copy[192];
+    char *line;
+    char *save = NULL;
+    snprintf(copy, sizeof(copy), "%s", src ? src : "");
+    line = strtok_r(copy, "\n", &save);
+    while (line) {
+        while (*line == ' ') {
+            line++;
+        }
+        if (line[0] != '\0') {
+            if (dst[0] != '\0') {
+                strncat(dst, "|", dst_size - strlen(dst) - 1);
+            }
+            strncat(dst, line, dst_size - strlen(dst) - 1);
+        }
+        line = strtok_r(NULL, "\n", &save);
+    }
+}
+
+void ui_theme_footer_flush(void) {
+    char combined[384];
+    char *token;
+    char *save = NULL;
+    int x = VISIBLE_AREA_X0 + 8;
+    int baseline = LAYOUT_ACTIONS_SEPARATOR_Y + 22;
+    int row = 0;
+    int limit = VISIBLE_AREA_X1 - 8;
+
+    if (!ui_theme()->card_frame) {
+        footer_left[0] = footer_center[0] = footer_right[0] = '\0';
+        footer_items[0] = footer_clock[0] = '\0';
+        return;
+    }
+
+    combined[0] = '\0';
+    if (footer_items[0] != '\0') {
+        snprintf(combined, sizeof(combined), "%s", footer_items);
+    } else {
+        footer_strip(footer_left);
+        footer_strip(footer_center);
+        footer_strip(footer_right);
+        footer_add_lines(combined, sizeof(combined), footer_left);
+        footer_add_lines(combined, sizeof(combined), footer_center);
+        footer_add_lines(combined, sizeof(combined), footer_right);
+    }
+
+    if (footer_clock[0] != '\0') {
+        limit -= footer_text_width(footer_clock) + 16;
+    }
+
+    token = strtok_r(combined, "|", &save);
+    while (token) {
+        char item[72];
+        int width;
+        while (*token == ' ') {
+            token++;
+        }
+        snprintf(item, sizeof(item), "%s", token);
+        {
+            size_t len = strlen(item);
+            while ((len > 0) && (item[len - 1] == ' ')) {
+                item[--len] = '\0';
+            }
+        }
+        if (item[0] != '\0') {
+            width = 10 + 4 + footer_text_width(item) + 12;
+            if ((x + width > limit) && (row == 0)) {
+                row = 1;
+                x = VISIBLE_AREA_X0 + 8;
+                baseline = LAYOUT_ACTIONS_SEPARATOR_Y + 40;
+                limit = VISIBLE_AREA_X1 - 8;
+            }
+            footer_draw_item(&x, baseline, item);
+        }
+        token = strtok_r(NULL, "|", &save);
+    }
+
+    if (footer_clock[0] != '\0') {
+        int width = footer_text_width(footer_clock);
+        int clock_y = (row == 0) ? (LAYOUT_ACTIONS_SEPARATOR_Y + 22) : (LAYOUT_ACTIONS_SEPARATOR_Y + 40);
+        rdpq_text_print(NULL, FNT_DEFAULT, VISIBLE_AREA_X1 - 8 - width, clock_y, footer_clock);
+    }
+
+    footer_left[0] = footer_center[0] = footer_right[0] = '\0';
+    footer_items[0] = footer_clock[0] = '\0';
 }
 
 void ui_theme_draw_splash(void) {

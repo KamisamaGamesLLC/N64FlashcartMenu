@@ -184,6 +184,7 @@ void ui_components_main_text_draw(menu_font_type_t style, rdpq_align_t align, rd
  * @param ... Additional arguments for the format string.
  */
 void ui_components_actions_bar_text_draw(menu_font_type_t style, rdpq_align_t align, rdpq_valign_t valign, char *fmt, ...);
+void ui_components_show(void);
 
 /**
  * @brief Initialize the background component.

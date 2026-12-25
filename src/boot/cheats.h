@@ -21,5 +21,11 @@
  * @return true if the cheats were successfully installed, false otherwise.
  */
 bool cheats_install(cic_type_t cic_type, uint32_t *cheat_list, bool igr_enabled, bool panel_enabled, bool debug_enabled);
+cic_type_t cheats_last_cic(void);
+uint32_t cheats_last_ipl3_before(void);
+uint32_t cheats_last_ipl3_after(void);
+uint32_t cheats_last_patch_offset(void);
+bool cheats_last_ipl3_patched(void);
+uint32_t cheats_last_engine_address(void);
 
 #endif // CHEATS_H__

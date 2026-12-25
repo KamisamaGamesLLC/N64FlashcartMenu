@@ -126,7 +126,7 @@ static void draw (menu_t *menu, surface_t *d) {
         }
     }
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 static void deinit (menu_t *menu) {

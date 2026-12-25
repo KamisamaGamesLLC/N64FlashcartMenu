@@ -15,7 +15,7 @@
 #define CARD_ART_MAX 158
 #define CARD_CACHE_MAX 8
 #define CARD_CACHE_SMALL 3
-#define CARD_DEBOUNCE_MS 250
+#define CARD_DEBOUNCE_MS 350
 
 typedef struct {
     char path[256];
@@ -33,6 +33,19 @@ static uint64_t selection_changed_ms = 0;
 static uint32_t use_clock = 1;
 static char folder_count_path[256];
 static int folder_count = -1;
+static char resolved_path[256];
+static bool resolved_sprite = false;
+static bool resolved_ready = false;
+static char cached_label[64];
+
+static bool navigation_held(void) {
+    JOYPAD_PORT_FOREACH (i) {
+        if (joypad_get_direction(i, JOYPAD_2D_DPAD | JOYPAD_2D_STICK | JOYPAD_2D_C) != JOYPAD_8WAY_NONE) {
+            return true;
+        }
+    }
+    return false;
+}
 
 static bool read_rom_identity(const char *rom_path, char game_code[5], char title[21]) {
     FILE *file = fopen(rom_path, "rb");
@@ -273,8 +286,15 @@ static void request_preview_art(menu_t *menu, const card_preview_item_t *item) {
         snprintf(last_key, sizeof(last_key), "%s", key);
         selection_changed_ms = now;
         folder_count = -1;
+        resolved_ready = false;
+        resolved_path[0] = '\0';
+        cached_label[0] = '\0';
+        if (decode_busy) {
+            png_decoder_abort();
+            decode_busy = false;
+        }
     }
-    if ((now - selection_changed_ms) < CARD_DEBOUNCE_MS) {
+    if (navigation_held() || ((now - selection_changed_ms) < CARD_DEBOUNCE_MS)) {
         return;
     }
 
@@ -289,7 +309,15 @@ static void request_preview_art(menu_t *menu, const card_preview_item_t *item) {
     if ((item == NULL) || (item->type != ENTRY_TYPE_ROM) || (item->rom_path == NULL)) {
         return;
     }
-    if (!resolve_art_path(menu, item->rom_path, path, sizeof(path), &sprite)) {
+    if (!resolved_ready) {
+        if (!resolve_art_path(menu, item->rom_path, resolved_path, sizeof(resolved_path), &resolved_sprite)) {
+            resolved_path[0] = '\0';
+        }
+        resolved_ready = true;
+    }
+    snprintf(path, sizeof(path), "%s", resolved_path);
+    sprite = resolved_sprite;
+    if (path[0] == '\0') {
         return;
     }
     if (cache_find(path)) {
@@ -352,10 +380,10 @@ static void draw_caption(int x, int y, int w, int h, const char *text) {
     rdpq_set_mode_fill(RGBA32(0x18, 0x08, 0x0C, 0xFF));
     rdpq_fill_rectangle(x + 3, y + h - 24, x + w - 3, y + h - 3);
     rdpq_text_print(
-        &(rdpq_textparms_t) { .align = ALIGN_CENTER, .width = w - 12, .height = 16, .wrap = WRAP_ELLIPSES },
+        &(rdpq_textparms_t) { .align = ALIGN_CENTER, .width = w - 12, .wrap = WRAP_ELLIPSES },
         FNT_DEFAULT,
         x + 6,
-        y + h - 22,
+        y + h - 8,
         text ? text : ""
     );
 }
@@ -369,7 +397,6 @@ void card_preview_draw(menu_t *menu, const card_preview_item_t *item) {
     int card_x;
     int card_y;
     char path[256];
-    bool sprite = false;
     card_cache_t *slot = NULL;
     char label[64];
     char caption[80];
@@ -381,9 +408,9 @@ void card_preview_draw(menu_t *menu, const card_preview_item_t *item) {
     ui_theme_preview_rect(&pane_x0, &pane_y0, &pane_x1, &pane_y1);
     request_preview_art(menu, item);
 
-    if (item && (item->type == ENTRY_TYPE_ROM) && item->rom_path &&
-        resolve_art_path(menu, item->rom_path, path, sizeof(path), &sprite) &&
-        (slot = cache_find(path)) && slot->image) {
+    if (item && (item->type == ENTRY_TYPE_ROM) && resolved_path[0] &&
+        (slot = cache_find(resolved_path)) && slot->image) {
+        snprintf(path, sizeof(path), "%s", resolved_path);
         art_w = slot->image->width;
         art_h = slot->image->height;
     }
@@ -417,7 +444,7 @@ void card_preview_draw(menu_t *menu, const card_preview_item_t *item) {
             snprintf(caption, sizeof(caption), "Folder");
         }
         rdpq_text_print(
-            &(rdpq_textparms_t) { .align = ALIGN_CENTER, .width = card_w - 16, .height = 18, .wrap = WRAP_ELLIPSES },
+            &(rdpq_textparms_t) { .align = ALIGN_CENTER, .width = card_w - 16, .wrap = WRAP_ELLIPSES },
             FNT_DEFAULT,
             card_x + 8,
             card_y + 82,
@@ -429,7 +456,7 @@ void card_preview_draw(menu_t *menu, const card_preview_item_t *item) {
 
     if (item->type != ENTRY_TYPE_ROM) {
         rdpq_text_print(
-            &(rdpq_textparms_t) { .align = ALIGN_CENTER, .width = art_w, .height = 20 },
+            &(rdpq_textparms_t) { .align = ALIGN_CENTER, .width = art_w },
             rdpq_text_get_font(FNT_HEADING) ? FNT_HEADING : FNT_DEFAULT,
             card_x + 9,
             card_y + 8 + (art_h / 2) - 10,
@@ -446,7 +473,15 @@ void card_preview_draw(menu_t *menu, const card_preview_item_t *item) {
         rdpq_set_mode_copy(false);
         rdpq_tex_blit(slot->image, dx, dy, NULL);
         rdpq_mode_pop();
-        draw_caption(card_x, card_y, card_w, card_h, item->name);
+        if (cached_label[0] == '\0') {
+            char game_code[5] = "";
+            char title[21] = "";
+            if (item->rom_path) {
+                read_rom_identity(item->rom_path, game_code, title);
+            }
+            card_display_name(item->name, title, game_code, cached_label, sizeof(cached_label));
+        }
+        draw_caption(card_x, card_y, card_w, card_h, cached_label[0] ? cached_label : item->name);
         if (item->favorite) {
             rdpq_set_mode_fill(ui_theme()->border);
             rdpq_fill_rectangle(card_x + card_w - 16, card_y + 6, card_x + card_w - 8, card_y + 14);
@@ -455,12 +490,15 @@ void card_preview_draw(menu_t *menu, const card_preview_item_t *item) {
     }
 
     {
-        char game_code[5] = "";
-        char title[21] = "";
-        if (item->rom_path) {
-            read_rom_identity(item->rom_path, game_code, title);
+        if (cached_label[0] == '\0') {
+            char game_code[5] = "";
+            char title[21] = "";
+            if (item->rom_path) {
+                read_rom_identity(item->rom_path, game_code, title);
+            }
+            card_display_name(item->name, title, game_code, cached_label, sizeof(cached_label));
         }
-        card_display_name(item->name, title, game_code, label, sizeof(label));
+        snprintf(label, sizeof(label), "%s", cached_label[0] ? cached_label : (item->name ? item->name : ""));
         card_name_draw(card_x + 9, card_y + 8, art_w, art_h, label);
         draw_caption(card_x, card_y, card_w, card_h, label);
     }

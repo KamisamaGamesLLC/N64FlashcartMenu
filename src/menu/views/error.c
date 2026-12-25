@@ -77,7 +77,7 @@ static void draw (menu_t *menu, surface_t *d) {
                 : "B: Back to browser"
     );
 
-    rdpq_detach_show();
+    ui_components_show();
 
 }
 

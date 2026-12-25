@@ -131,6 +131,7 @@ FONTS = \
 
 IMAGES = \
 	kamisama_emblem.png \
+	kamisama_emblem_small.png \
 	kamisama_lockup.png
 
 SOUNDS_WAV = \

@@ -302,7 +302,18 @@ void menu_run (boot_params_t *boot_params) {
 
         sound_poll();
 
-        png_decoder_poll();
+        {
+            bool nav_held = false;
+            JOYPAD_PORT_FOREACH (i) {
+                if (joypad_get_direction(i, JOYPAD_2D_DPAD | JOYPAD_2D_STICK | JOYPAD_2D_C) != JOYPAD_8WAY_NONE) {
+                    nav_held = true;
+                    break;
+                }
+            }
+            if (!nav_held) {
+                png_decoder_poll();
+            }
+        }
         jpeg_decoder_poll();
 
         usb_comm_poll(menu);

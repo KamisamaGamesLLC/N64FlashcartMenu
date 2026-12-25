@@ -142,7 +142,7 @@ void ui_components_file_list_draw(
     int name_x = list_x0 + TEXT_MARGIN_HORIZONTAL + (ui_theme()->card_frame ? 12 : 0);
     int header_y = list_y0 + TEXT_OFFSET_VERTICAL;
     int name_y = header_y + header_height;
-    int size_column_width = show_size ? 72 : 0;
+    int size_column_width = show_size ? (ui_theme()->card_frame ? 44 : 72) : 0;
     int scrollbar_width = show_scrollbar ? LIST_SCROLLBAR_WIDTH : 0;
     int name_width = (list_x1 - list_x0) - scrollbar_width - (TEXT_MARGIN_HORIZONTAL * 2) - size_column_width;
     int fit_rows = ui_theme_list_visible_rows();

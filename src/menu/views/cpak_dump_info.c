@@ -159,7 +159,7 @@ static void draw (menu_t *menu, surface_t *d) {
 
     if (start_complete_restore) {
         ui_components_loader_draw(0, "Writing Controller Pak...");
-        rdpq_detach_show();
+        ui_components_show();
         if (restore_controller_pak(controller_selected) && !failure_message[0]) {
             menu->next_mode = MENU_MODE_BROWSER;
         } 
@@ -168,7 +168,7 @@ static void draw (menu_t *menu, surface_t *d) {
         
     }
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 void view_controller_pak_dump_info_init (menu_t *menu) {
