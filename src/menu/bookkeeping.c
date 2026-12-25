@@ -4,7 +4,7 @@
  * @ingroup menu
  */
 
-#include <libdragon.h>
+#include <rdk.h>
 #include <string.h>
 #include "ini_parser.h"
 
