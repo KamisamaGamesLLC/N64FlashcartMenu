@@ -903,11 +903,11 @@ static void process (menu_t *menu) {
         if (rom_requires_missing_expansion_pak(menu)) {
             show_expansion_pak_warning = true;
             sound_play_effect(SFX_ERROR);
-        } else if (menu->settings.igr_enabled && ingame_feature_block_reason(menu, true)) {
+        } else if ((menu->settings.igr_enabled || menu->settings.panel_enabled) && ingame_feature_block_reason(menu, true)) {
             snprintf(
                 igr_warning_text,
                 sizeof(igr_warning_text),
-                "In-Game Reset is On, but it cannot start:\n%s.\n\nA: Launch anyway, B: Cancel",
+                "An in-game feature is On, but it cannot start:\n%s.\n\nA: Launch anyway, B: Cancel",
                 ingame_feature_block_reason(menu, true)
             );
             show_igr_warning = true;
@@ -1318,6 +1318,7 @@ static void load (menu_t *menu) {
 
     menu->boot_params->clear_rdram = menu->load.rom_info.settings.clear_rdram_enabled;
     cart_load_prepare_igr(menu);
+    cart_load_prepare_panel(menu);
 }
 
 /**

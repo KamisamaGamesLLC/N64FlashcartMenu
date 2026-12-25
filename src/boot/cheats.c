@@ -208,8 +208,8 @@ static void cheats_update_cache (volatile void *start, volatile void *end) {
  * @param cheat_list Pointer to the cheat list.
  * @return true if successful, false otherwise.
  */
-bool cheats_install (cic_type_t cic_type, uint32_t *cheat_list, bool igr_enabled, bool debug_enabled) {
-    if (!cheat_list && !igr_enabled) {
+bool cheats_install (cic_type_t cic_type, uint32_t *cheat_list, bool igr_enabled, bool panel_enabled, bool debug_enabled) {
+    if (!cheat_list && !igr_enabled && !panel_enabled) {
         return false;
     }
 
@@ -225,7 +225,7 @@ bool cheats_install (cic_type_t cic_type, uint32_t *cheat_list, bool igr_enabled
 
     io32_t *final_engine_address = cheat_list ? cheats_get_engine_address(cheat_list) : (io32_t *)(DEFAULT_ENGINE_ADDRESS);
 
-    if (igr_enabled) {
+    if (igr_enabled || panel_enabled) {
         hook_survive_install((uint32_t) final_engine_address, debug_enabled);
     }
 
@@ -278,6 +278,15 @@ bool cheats_install (cic_type_t cic_type, uint32_t *cheat_list, bool igr_enabled
     cheat_entry_t cheat;
     int processed_cheats = 0;
     io32_t *engine_limit = (io32_t *)(ENGINE_TEMPORARY_ADDRESS + 0xC000);
+
+    if (panel_enabled && cheat_list) {
+        /* Skip per-frame cheat writes while the panel has cheats turned off. */
+        *engine_p++ = I_LUI(REG_K0, 0x807E);
+        *engine_p++ = I_LW(REG_K1, (int16_t) 0xF008, REG_K0);
+        *engine_p++ = I_BEQ(REG_K1, REG_ZERO, 0); /* patched after the cheat loop */
+    }
+
+    io32_t *cheat_skip_branch = panel_enabled && cheat_list ? (engine_p - 1) : NULL;
 
     if (cheat_list) {
     while (cheats_get_next(&cheat_list, &cheat)) {
@@ -375,11 +384,16 @@ bool cheats_install (cic_type_t cic_type, uint32_t *cheat_list, bool igr_enabled
     }
     }
 
+    if (cheat_skip_branch != NULL) {
+        int skip_off = (int) (engine_p - (cheat_skip_branch + 1));
+        *cheat_skip_branch = I_BEQ(REG_K1, REG_ZERO, skip_off);
+    }
+
     if (igr_enabled) {
         igr_append_payload(&engine_p);
     }
 
-    *engine_p++ = I_J(igr_enabled ? hook_runtime_entry() : RELOCATED_EXCEPTION_HANDLER_ADDRESS);
+    *engine_p++ = I_J(panel_enabled ? 0x807D0000u : (igr_enabled ? hook_runtime_entry() : RELOCATED_EXCEPTION_HANDLER_ADDRESS));
     *engine_p++ = I_NOP();
 
     uint32_t j_engine_from_handler = I_J((uint32_t)(final_engine_address));
@@ -430,7 +444,7 @@ bool cheats_install (cic_type_t cic_type, uint32_t *cheat_list, bool igr_enabled
     *patcher_p++ = I_MTC0(REG_K1, C0_REG_WATCH_LO);
     *patcher_p++ = I_MTC0(REG_ZERO, C0_REG_WATCH_HI);
 
-    if (igr_enabled) {
+    if (igr_enabled || panel_enabled) {
         /* Redirect the game's exception-vector install before it can overwrite the hook. */
         *patcher_p++ = 0x0C000000u | ((hook_survive_entry() >> 2) & 0x03FFFFFFu);
         *patcher_p++ = I_NOP();

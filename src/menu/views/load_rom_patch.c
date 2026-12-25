@@ -925,6 +925,7 @@ static void finish_boot(menu_t *menu) {
     menu->boot_params->cheat_list = NULL;
     menu->boot_params->clear_rdram = menu->load.rom_info.settings.clear_rdram_enabled;
     cart_load_prepare_igr(menu);
+    cart_load_prepare_panel(menu);
     menu->load.rom_patch_selecting_rom = false;
     menu->load.rom_patch_rom_selected = false;
     path_free(menu->load.rom_patch_path);

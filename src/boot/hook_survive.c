@@ -30,6 +30,7 @@ void hook_survive_install(uint32_t engine_address, bool debug_enabled) {
     status[7] = 0;
 
     copied_runtime_address = HOOK_SURVIVE_ADDRESS + runtime_offset;
+    status[8] = copied_runtime_address;
 
     data_cache_hit_writeback_invalidate((void *) HOOK_SURVIVE_ADDRESS, size + 0x200);
     inst_cache_hit_invalidate((void *) HOOK_SURVIVE_ADDRESS, size);

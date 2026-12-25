@@ -83,6 +83,9 @@ typedef struct {
     /** @brief Enable the in-game reset combo. Default off. */
     bool igr_enabled;
 
+    /** @brief Enable the in-game panel. Default off. */
+    bool panel_enabled;
+
     /** @brief Write in-game hook diagnostics and show the hook marker. Default on. */
     bool igr_debug_enabled;
 

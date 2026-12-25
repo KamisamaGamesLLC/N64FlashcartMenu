@@ -13,7 +13,7 @@
 - [Emulators](./18_emulators.md)
 - [Game Art and Metadata](./19_gamepak_boxart.md)
 - [Autoloading N64 ROMs](./22_autoload_roms.md)
-- [In-game menu panel design](./23_in_game_panel.md)
+- [In-game menu panel](./23_in_game_panel.md)
 - [Sounds](./40_sound.md)
 
 ### Menus

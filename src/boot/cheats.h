@@ -20,6 +20,6 @@
  * @param cheat_list A pointer to an array of cheats to be installed.
  * @return true if the cheats were successfully installed, false otherwise.
  */
-bool cheats_install(cic_type_t cic_type, uint32_t *cheat_list, bool igr_enabled, bool debug_enabled);
+bool cheats_install(cic_type_t cic_type, uint32_t *cheat_list, bool igr_enabled, bool panel_enabled, bool debug_enabled);
 
 #endif // CHEATS_H__

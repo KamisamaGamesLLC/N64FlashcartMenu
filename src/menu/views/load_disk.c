@@ -295,6 +295,7 @@ static void load (menu_t *menu) {
         menu->boot_params->clear_rdram = false;
     }
     cart_load_prepare_igr(menu);
+    cart_load_prepare_panel(menu);
 }
 
 static void deinit (void) {

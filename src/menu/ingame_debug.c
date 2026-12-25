@@ -66,6 +66,7 @@ void ingame_debug_write(menu_t *menu, const char *feature, bool armed, const cha
     fprintf(file, "armed=%s\n", armed ? "yes" : "no");
     fprintf(file, "reason=%s\n", reason ? reason : "none");
     fprintf(file, "setting_igr=%s\n", menu->settings.igr_enabled ? "on" : "off");
+    fprintf(file, "setting_panel=%s\n", menu->settings.panel_enabled ? "on" : "off");
     fprintf(file, "debug=%s\n", menu->settings.igr_debug_enabled ? "on" : "off");
     fprintf(file, "cart_type=%d\n", cart_type);
     fprintf(file, "memory_size=%d\n", get_memory_size());
@@ -74,5 +75,6 @@ void ingame_debug_write(menu_t *menu, const char *feature, bool armed, const cha
     fprintf(file, "watchlo_readback=0x%08lX\n", (unsigned long) watch_after);
     fprintf(file, "watchlo_before=0x%08lX\n", (unsigned long) watch_before);
     fprintf(file, "boot_igr=%s\n", (menu->boot_params && menu->boot_params->igr_enabled) ? "yes" : "no");
+    fprintf(file, "boot_panel=%s\n", (menu->boot_params && menu->boot_params->panel_enabled) ? "yes" : "no");
     fclose(file);
 }

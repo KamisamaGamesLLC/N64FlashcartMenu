@@ -76,6 +76,10 @@ The menu has default sound effects to improve the user experience. See the [soun
 
 Background Music turns menu music on or off and is OFF by default. Background Music Track selects between Flying Dreams, Warm Waves, Blue Horizon, and White Stones; Flying Dreams is selected by default.
 
+### In-Game Panel
+
+Lets a running game pause and show Resume, an optional cheat toggle, and Exit to menu. Open it with L+R+Z+Start. This setting is OFF by default and requires a SummerCart64 and an Expansion Pak. See [In-game menu panel](./23_in_game_panel.md).
+
 ### In-Game Reset
 
 Lets a running game reboot back to the menu when L+R+Z+A+B+Start are held. This setting is OFF by default. It requires a SummerCart64 and an Expansion Pak. If the setting is On but those requirements are not met, the launch screen says so instead of skipping the feature silently.

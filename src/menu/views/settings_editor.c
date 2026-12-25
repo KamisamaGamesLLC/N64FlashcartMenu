@@ -128,6 +128,11 @@ static void set_igr_enabled_type(menu_t *menu, void *arg) {
     settings_save(&menu->settings);
 }
 
+static void set_panel_enabled_type(menu_t *menu, void *arg) {
+    menu->settings.panel_enabled = (bool)(uintptr_t)(arg);
+    settings_save(&menu->settings);
+}
+
 static void set_igr_debug_enabled_type(menu_t *menu, void *arg) {
     menu->settings.igr_debug_enabled = (bool)(uintptr_t)(arg);
     settings_save(&menu->settings);
@@ -367,6 +372,18 @@ static component_context_menu_t set_igr_enabled_context_menu = {
     COMPONENT_CONTEXT_MENU_LIST_END,
 }};
 
+static int get_panel_enabled_current_selection(menu_t *menu) {
+    return menu->settings.panel_enabled ? 0 : 1;
+}
+
+static component_context_menu_t set_panel_enabled_context_menu = {
+    .get_default_selection = get_panel_enabled_current_selection,
+    .list = {
+        {.text = "On", .action = set_panel_enabled_type, .arg = (void *)(uintptr_t)(true) },
+        {.text = "Off", .action = set_panel_enabled_type, .arg = (void *)(uintptr_t)(false) },
+    COMPONENT_CONTEXT_MENU_LIST_END,
+}};
+
 static int get_igr_debug_enabled_current_selection(menu_t *menu) {
     return menu->settings.igr_debug_enabled ? 0 : 1;
 }
@@ -515,6 +532,8 @@ static const settings_row_t system_settings[] = {
 #endif
     { "In-Game Reset", &set_igr_enabled_context_menu, NULL, NULL,
       "Hold L+R+Z+A+B+Start in a game to reboot to the menu. Requires SC64 and Expansion Pak. Off by default." },
+    { "In-Game Panel", &set_panel_enabled_context_menu, NULL, NULL,
+      "Hold L+R+Z+Start to pause and open Resume / Cheats / Exit. Requires SC64 and Expansion Pak. Off by default." },
     { "In-Game Debug", &set_igr_debug_enabled_context_menu, NULL, NULL,
       "Write sd:/menu/ingame_debug.txt before boot and flash a marker if the in-game hook is running." },
 };
