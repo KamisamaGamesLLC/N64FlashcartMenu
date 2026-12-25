@@ -1,6 +1,6 @@
 # ModRetro M64 combined test checklist
 
-Use `sc64menu.n64` from the `m64-combined-preview-7` prerelease. This build is upstream V0.4.0 plus the fork features.
+Use `sc64menu.n64` from the `m64-combined-preview-8` prerelease. This build is upstream V0.4.0 plus the fork features.
 
 ## Before you start
 
@@ -60,6 +60,7 @@ Use `sc64menu.n64` from the `m64-combined-preview-7` prerelease. This build is u
 
 - Turn **In-Game Panel**, **In-Game Reset**, and **In-Game Debug** on.
 - Launch a game, look for the red hook marker, open the panel with L+R+Z+Start, and reset with L+R+Z+A+B+Start.
+- Launch a ROM hack that has no box art, with the panel on. The menu should start the game and must not show an assertion about `kamisama_emblem.sprite`. The panel can show the emblem thumbnail.
 
 ## Not verified without hardware
 
