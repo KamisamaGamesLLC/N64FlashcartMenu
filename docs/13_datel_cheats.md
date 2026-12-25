@@ -21,7 +21,7 @@ Caveats:
 - `DE` codes are ignored.
 - Games that were developed using the Reality Development Kit (libdragon) SDK are not yet supported.
 - The maximum number of cheat codes that will work is dependent on the available space in the N64 RAM (especially with game ROM's that use an Expansion Pak), exceeding them may cause unwanted side effects.
- - Whilst an experimental feature, the UI is currently hardcoded to limit the amount of codes to 64 (keeping it low allows us to collect caveats). This will be increased once enough feedback is collected.
+ - Whilst an experimental feature, the UI currently supports up to 512 cheat codes per game.
 - The cheat engine is subtly different from an actual GameShark and ED64 implementation so working enable and cheat codes may vary.
 
 ### Enable Cheats
@@ -54,7 +54,7 @@ The files use the following content format (as aligned to text files made popula
 - An optional description can be added after the value (with a preceding space).
 - A line that starts with `#` or `;` or `//` will be ignored as a comment (though will be lost if saved from the editor).
 - A line that starts with `:` (followed by a space) and then a valid cheat will be loaded, but disabled.
-- Lines using unsupported cheat syntax or more than 64 valid cheat codes are not treated as valid cheat files and will not be loaded or silently overwritten from the Datel Code Editor.
+- Lines using unsupported cheat syntax or more than 512 valid cheat codes are not treated as valid cheat files and will not be loaded or silently overwritten from the Datel Code Editor.
 
 > [!TIP]
 > All codes in the file are active by default. Use the Datel Code Editor to disable individual cheats (or prefix the line with `:` (followed by a space) in the file).

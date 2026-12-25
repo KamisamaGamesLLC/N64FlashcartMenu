@@ -1,4 +1,5 @@
 #include <ctype.h>
+#include <stdlib.h>
 #include "datel_codes.h"
 #include <string.h>
 #include <rdk.h> // only included for debugf
@@ -34,8 +35,14 @@ static path_t *cheats_synced_rom_path = NULL;
  */
 size_t generate_enabled_cheats_array(cheat_file_code_t *cheats_in, uint32_t *cheats_out) {
     size_t count = 0;
+    if ((cheats_in == NULL) || (cheats_out == NULL)) {
+        return 0;
+    }
     for (int i = 0; i < MAX_CHEAT_CODES; ++i) {
         if (cheats_in[i].enabled) {
+            if ((count + 3) >= MAX_CHEAT_CODE_ARRAYLIST_SIZE) {
+                break;
+            }
             cheats_out[count++] = cheats_in[i].address;
             cheats_out[count++] = (uint32_t)cheats_in[i].value;
         }
@@ -53,6 +60,16 @@ size_t generate_enabled_cheats_array(cheat_file_code_t *cheats_in, uint32_t *che
  */
 cheat_file_code_t *get_cheat_codes(void) {
     return cheat_codes;
+}
+
+int count_used_cheat_codes(void) {
+    int used = 0;
+    for (int i = 0; i < MAX_CHEAT_CODES; ++i) {
+        if (cheat_codes[i].address != 0) {
+            used++;
+        }
+    }
+    return used;
 }
 
 /** * @brief Set the cheat codes.
@@ -228,8 +245,12 @@ bool load_cheats_from_file(char *path) {
 
     debugf("Cheat Editor: Loading cheats from path %s.\n", path);
 
-    cheat_file_code_t previous_cheats[MAX_CHEAT_CODES];
-    memcpy(previous_cheats, cheat_codes, sizeof(previous_cheats));
+    cheat_file_code_t *previous_cheats = malloc(sizeof(cheat_file_code_t) * MAX_CHEAT_CODES);
+    if (previous_cheats == NULL) {
+        debugf("Cheat Editor: Failed to allocate cheat backup buffer.\n");
+        return false;
+    }
+    memcpy(previous_cheats, cheat_codes, sizeof(cheat_file_code_t) * MAX_CHEAT_CODES);
 
     cheat_file_load_err_t res_file_open = open_cheat_file(path);
 
@@ -281,20 +302,25 @@ bool load_cheats_from_file(char *path) {
 
         if (unsupported_line) {
             set_cheat_codes(previous_cheats);
+            free(previous_cheats);
             deinit_cheat_file();
             debugf("Cheat Editor: Cheat file contains unsupported syntax.\n");
             return false;
         }
 
         set_cheat_codes(cheat_codes);
+        free(previous_cheats);
 
         deinit_cheat_file();
 
         #if DEBUG
         // --DEBUG CODE
-        uint32_t cheats[MAX_CHEAT_CODE_ARRAYLIST_SIZE];
-        size_t cheat_item_count = generate_enabled_cheats_array(get_cheat_codes(), cheats);
-        debugf("Cheat Editor: Parsed and generated %u cheat items from file.\n", cheat_item_count);
+        uint32_t *cheats = malloc(sizeof(uint32_t) * MAX_CHEAT_CODE_ARRAYLIST_SIZE);
+        if (cheats) {
+            size_t cheat_item_count = generate_enabled_cheats_array(get_cheat_codes(), cheats);
+            debugf("Cheat Editor: Parsed and generated %u cheat items from file.\n", cheat_item_count);
+            free(cheats);
+        }
         // --END DEBUG CODE
         #endif
 
@@ -302,6 +328,7 @@ bool load_cheats_from_file(char *path) {
     }
     else if (res_file_open == CHEAT_FILE_LOAD_ERR_FILE_EMPTY) {
         set_cheat_codes(NULL);
+        free(previous_cheats);
         deinit_cheat_file();
         debugf("Cheat Editor: Cheat file is empty; loaded as an empty list.\n");
         return true;
@@ -309,6 +336,7 @@ bool load_cheats_from_file(char *path) {
     else {
         cheat_file_open_res_debug(res_file_open);
         set_cheat_codes(previous_cheats);
+        free(previous_cheats);
         deinit_cheat_file();
         return false;
     }

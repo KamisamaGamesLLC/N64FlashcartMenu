@@ -13,6 +13,24 @@
 
 static cheat_file_code_t *cheat_codes;
 static short item_selected = 0;
+static int cheat_list_entries = 1;
+
+static int cheat_editor_entry_count(void) {
+    int used = count_used_cheat_codes();
+    if (used < MAX_CHEAT_CODES) {
+        return used + 1; // keep one empty slot so a new code can be added
+    }
+    return MAX_CHEAT_CODES;
+}
+
+static void cheat_editor_clamp_selection(void) {
+    cheat_list_entries = cheat_editor_entry_count();
+    if (item_selected < 0) {
+        item_selected = 0;
+    } else if (item_selected >= cheat_list_entries) {
+        item_selected = cheat_list_entries - 1;
+    }
+}
 static bool is_editing_mode_address = false;
 static bool is_editing_mode_value = false;
 static uint8_t editing_field_selected = 7; // 0-7 for 8 nibbles of the address or value (set to last nibble by default).
@@ -95,6 +113,7 @@ static component_context_menu_t options_context_menu = { .list = {
 
 
 static void process(menu_t *menu) {
+    cheat_editor_clamp_selection();
 
     if (ui_components_context_menu_process(menu, &options_context_menu)) {
         return;
@@ -180,15 +199,19 @@ static void process(menu_t *menu) {
     } 
     else {
         if(menu->actions.go_down) {
-            item_selected++;
-            if (item_selected >= MAX_CHEAT_CODES) {
+            int step = menu->actions.go_fast ? 10 : 1;
+            cheat_editor_clamp_selection();
+            item_selected += step;
+            if (item_selected >= cheat_list_entries) {
                 item_selected = 0;
             }
             sound_play_effect(SFX_CURSOR);
         } else if(menu->actions.go_up) {
-            item_selected--;
+            int step = menu->actions.go_fast ? 10 : 1;
+            cheat_editor_clamp_selection();
+            item_selected -= step;
             if (item_selected < 0) {
-                item_selected = MAX_CHEAT_CODES - 1;
+                item_selected = cheat_list_entries - 1;
             }
             sound_play_effect(SFX_CURSOR);
         } else if(menu->actions.enter) {
@@ -274,15 +297,14 @@ void cheat_code_list_draw (cheat_file_code_t *list, int entries, int selected) {
         size_t cheat_string_lengths[LIST_ENTRIES];
         size_t total_length = 1;
 
-        for (int i = 0; i < LIST_ENTRIES; i++) {
-            int entry_index = starting_position + i;
+        int visible_entries = entries - starting_position;
+        if (visible_entries > LIST_ENTRIES) {
+            visible_entries = LIST_ENTRIES;
+        }
 
-            if (entry_index >= entries) {
-                cheat_string_lengths[i] = 0;
-            } else {
-                cheat_string_lengths[i] = 64; //length;
-                total_length += cheat_string_lengths[i];
-            }
+        for (int i = 0; i < visible_entries; i++) {
+            cheat_string_lengths[i] = 64;
+            total_length += cheat_string_lengths[i];
         }
 
         cheat_list_layout = malloc(sizeof(rdpq_paragraph_t) + (sizeof(rdpq_paragraph_char_t) * total_length));
@@ -300,8 +322,11 @@ void cheat_code_list_draw (cheat_file_code_t *list, int entries, int selected) {
             cheat_list_layout
         );
 
-        for (int i = 0; i < LIST_ENTRIES; i++) {
+        for (int i = 0; i < visible_entries; i++) {
             int entry_index = starting_position + i;
+            if ((entry_index < 0) || (entry_index >= entries) || (entry_index >= MAX_CHEAT_CODES)) {
+                break;
+            }
 
             cheat_file_code_t *entry = &list[entry_index];
 
@@ -313,18 +338,18 @@ void cheat_code_list_draw (cheat_file_code_t *list, int entries, int selected) {
 
             char str_buffer[64];
             if (entry->description[0] != '\0') {
-                snprintf(str_buffer, sizeof(str_buffer), "%02d: %08lX %04X - %s",
+                snprintf(str_buffer, sizeof(str_buffer), "%03d: %08lX %04X - %s",
                     entry_index + 1, entry->address, entry->value, entry->description
                 );
             } else {
-                snprintf(str_buffer, sizeof(str_buffer), "%02d: %08lX %04X",
+                snprintf(str_buffer, sizeof(str_buffer), "%03d: %08lX %04X",
                     entry_index + 1, entry->address, entry->value
                 );
             }
 
             rdpq_paragraph_builder_span(str_buffer, strlen(str_buffer));
 
-            if ((entry_index + 1) >= entries) {
+            if ((i + 1) >= visible_entries) {
                 break;
             }
 
@@ -364,7 +389,7 @@ void cheat_code_list_draw (cheat_file_code_t *list, int entries, int selected) {
             NULL
         );
 
-        for (int i = starting_position; i < entries; i++) {
+        for (int i = starting_position; i < entries && i < MAX_CHEAT_CODES; i++) {
             cheat_file_code_t *entry = &list[i];
 
             menu_font_style_t style;
@@ -419,7 +444,8 @@ static void draw (menu_t *menu, surface_t *display) {
     //     "ID  Address  Value  Description\n"
     // );
 
-    cheat_code_list_draw(cheat_codes, MAX_CHEAT_CODES, item_selected);
+    cheat_editor_clamp_selection();
+    cheat_code_list_draw(cheat_codes, cheat_list_entries, item_selected);
 
     ui_components_actions_bar_text_draw(
         STL_DEFAULT,
@@ -508,6 +534,8 @@ void view_datel_code_editor_init (menu_t *menu) {
         }
     }
     cheat_codes = get_cheat_codes();
+    item_selected = 0;
+    cheat_editor_clamp_selection();
 }
 
 void view_datel_code_editor_display (menu_t *menu, surface_t *display) {

@@ -13,9 +13,8 @@
 #include "path.h"
 
 // The maximum number of cheat codes to support is dependent on the available space in the N64 RAM.
-// However, for simplicity, we will hardcode it to 64 for now, as this number of codes should handle most games (keeping it low allows us to collect caveats).
-// The Krikzz official menu only supports upto 34 codes, so this is already an improvement.
-#define MAX_CHEAT_CODES (64) // Maximum number of cheat codes to support. This can be changed later if needed.
+// 512 covers large EverDrive Pro style lists while keeping the in-memory table around 20 KiB.
+#define MAX_CHEAT_CODES (512) // Maximum number of cheat codes to support.
 #define MAX_CHEAT_CODE_ARRAYLIST_SIZE (MAX_CHEAT_CODES * 2 + 2) // Maximum size of the cheat code list (address/value pairs + two trailing zeros)
 
 /** @brief Cheat file code Structure. */
@@ -57,6 +56,13 @@ size_t generate_enabled_cheats_array(cheat_file_code_t *cheats_in, uint32_t *che
  * @return Pointer to the array of cheat codes.
  */
 cheat_file_code_t *get_cheat_codes(void);
+
+/**
+ * @brief Count populated cheat slots (non-zero address).
+ *
+ * @return Number of used cheat entries, bounded by MAX_CHEAT_CODES.
+ */
+int count_used_cheat_codes(void);
 
 /** * @brief Set the cheat codes.
  * 
