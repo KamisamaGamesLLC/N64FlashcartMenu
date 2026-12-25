@@ -14,6 +14,7 @@
 #include "views.h"
 #include "../sound.h"
 #include "../game_background.h"
+#include "../ui_theme.h"
 
 static const char *archive_extensions[] = { "zip", NULL };
 static const char *cheat_extensions[] = {"cht", "datel", NULL};
@@ -743,7 +744,7 @@ static void draw (menu_t *menu, surface_t *d) {
 
     ui_components_layout_draw_tabbed();
 
-    ui_components_file_list_draw(menu->browser.list, menu->browser.entries, menu->browser.selected, LIST_ENTRIES, true, NULL, NULL);
+    ui_components_file_list_draw(menu->browser.list, menu->browser.entries, menu->browser.selected, ui_theme_list_visible_rows(), true, NULL, NULL);
 
     const char *action = NULL;
 

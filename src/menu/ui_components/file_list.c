@@ -135,11 +135,17 @@ void ui_components_file_list_draw(
 ) {
     int starting_position = 0;
     int header_height = column_header ? TAB_HEIGHT : 0;
-    int name_x = VISIBLE_AREA_X0 + TEXT_MARGIN_HORIZONTAL;
-    int header_y = VISIBLE_AREA_Y0 + ui_theme_header_height() + TEXT_MARGIN_VERTICAL + TAB_HEIGHT + TEXT_OFFSET_VERTICAL;
+    int list_x0, list_y0, list_x1, list_y1;
+    ui_theme_list_rect(&list_x0, &list_y0, &list_x1, &list_y1);
+    int name_x = list_x0 + TEXT_MARGIN_HORIZONTAL;
+    int header_y = list_y0 + TEXT_OFFSET_VERTICAL;
     int name_y = header_y + header_height;
-    int name_width = (show_size ? FILE_LIST_MAX_WIDTH : VISIBLE_AREA_WIDTH - LIST_SCROLLBAR_WIDTH)
-        - (TEXT_MARGIN_HORIZONTAL * 2);
+    int size_column_width = show_size ? 72 : 0;
+    int name_width = (list_x1 - list_x0) - LIST_SCROLLBAR_WIDTH - (TEXT_MARGIN_HORIZONTAL * 2) - size_column_width;
+    int fit_rows = ui_theme_list_visible_rows();
+    if (visible_items > fit_rows) {
+        visible_items = fit_rows;
+    }
 
     if (selected < 0 || selected >= entries) {
         file_list_ticker_selected = -1;
@@ -188,7 +194,15 @@ void ui_components_file_list_draw(
             visible_items
         );
     } else {
-        ui_components_list_scrollbar_draw(selected, entries, visible_items);
+        ui_components_scrollbar_draw(
+            list_x1 - LIST_SCROLLBAR_WIDTH,
+            list_y0,
+            LIST_SCROLLBAR_WIDTH,
+            list_y1 - list_y0,
+            selected,
+            entries,
+            visible_items
+        );
     }
 
     if (entries == 0) {
@@ -248,7 +262,7 @@ void ui_components_file_list_draw(
         rdpq_paragraph_builder_begin(
             &(rdpq_textparms_t) {
                 .width = name_width,
-                .height = LAYOUT_ACTIONS_SEPARATOR_Y - VISIBLE_AREA_Y0  - (TEXT_MARGIN_VERTICAL * 2) - header_height,
+                .height = list_y1 - name_y,
                 .wrap = WRAP_ELLIPSES,
                 .line_spacing = TEXT_LINE_SPACING_ADJUST,
             },
@@ -301,19 +315,25 @@ void ui_components_file_list_draw(
         int highlight_height = (layout->bbox.y1 - layout->bbox.y0) / layout->nlines;
         int highlight_y = name_y + ((selected - starting_position) * highlight_height);
 
+        if (highlight_y + highlight_height > list_y1) {
+            highlight_y = list_y1 - highlight_height;
+        }
+
         ui_components_box_draw(
-            FILE_LIST_HIGHLIGHT_X,
+            list_x0,
             highlight_y,
-            FILE_LIST_HIGHLIGHT_X + FILE_LIST_HIGHLIGHT_WIDTH,
+            list_x1 - LIST_SCROLLBAR_WIDTH,
             highlight_y + highlight_height,
             FILE_LIST_HIGHLIGHT_COLOR
         );
 
+        rdpq_set_scissor(list_x0, list_y0, list_x1 - LIST_SCROLLBAR_WIDTH, list_y1);
         rdpq_paragraph_render(
             layout,
             name_x,
             name_y
         );
+        rdpq_set_scissor(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
 
         if (selected >= starting_position && selected < starting_position + visible_entries) {
             const char *selected_name = list[selected].name;
@@ -396,8 +416,8 @@ void ui_components_file_list_draw(
         if (show_size) {
             rdpq_paragraph_builder_begin(
                 &(rdpq_textparms_t) {
-                    .width = VISIBLE_AREA_WIDTH - LIST_SCROLLBAR_WIDTH - (TEXT_MARGIN_HORIZONTAL * 2),
-                    .height = LAYOUT_ACTIONS_SEPARATOR_Y - VISIBLE_AREA_Y0  - (TEXT_MARGIN_VERTICAL * 2) - header_height,
+                    .width = list_x1 - list_x0 - LIST_SCROLLBAR_WIDTH - (TEXT_MARGIN_HORIZONTAL * 2),
+                    .height = list_y1 - name_y,
                     .align = ALIGN_RIGHT,
                     .wrap = WRAP_ELLIPSES,
                     .line_spacing = TEXT_LINE_SPACING_ADJUST,
@@ -428,11 +448,13 @@ void ui_components_file_list_draw(
 
             layout = rdpq_paragraph_builder_end();
 
+            rdpq_set_scissor(list_x0, list_y0, list_x1 - LIST_SCROLLBAR_WIDTH, list_y1);
             rdpq_paragraph_render(
                 layout,
-                VISIBLE_AREA_X0 + TEXT_MARGIN_HORIZONTAL,
+                list_x0 + TEXT_MARGIN_HORIZONTAL,
                 name_y
             );
+            rdpq_set_scissor(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
 
             rdpq_paragraph_free(layout);
         }

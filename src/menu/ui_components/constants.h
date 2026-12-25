@@ -247,7 +247,7 @@
  * @def LIST_SCROLLBAR_X
  * @brief X coordinate of the list scrollbar.
  */
-#define LIST_SCROLLBAR_X                (VISIBLE_AREA_X1 - LIST_SCROLLBAR_WIDTH)
+#define LIST_SCROLLBAR_X                (VISIBLE_AREA_X1 - LIST_SCROLLBAR_WIDTH - 6)
 /**
  * @def LIST_SCROLLBAR_Y
  * @brief Y coordinate of the list scrollbar.

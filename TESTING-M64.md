@@ -1,6 +1,6 @@
 # ModRetro M64 combined test checklist
 
-Use `sc64menu.n64` from the `m64-combined-preview-5` prerelease.
+Use `sc64menu.n64` from the `m64-combined-preview-6` prerelease.
 
 ## Before you start
 
@@ -13,6 +13,10 @@ Use `sc64menu.n64` from the `m64-combined-preview-5` prerelease.
 - Boot the menu. The default look should be **Kamisama Card**: dark background, orange-red frame, emblem, and nameplate.
 - Settings > General > Theme can switch to **Kamisama** or **Original**, then back to **Kamisama Card**.
 - Text should stay readable on the TV or HDMI output.
+- On the file browser, the card frame, nameplate, and tabs should line up, with the whole card inside the TV safe area.
+- The last file row must stay inside the list frame, and `[DIR]` must not sit on the right border.
+- A long selected filename must not cover the footer hints.
+- With a bright background, the list area should be dimmed enough to read the filenames.
 
 ## Game screenshots
 

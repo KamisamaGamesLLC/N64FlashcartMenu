@@ -189,6 +189,45 @@ void ui_theme_draw_art_frame(int x, int y, int width, int height) {
     rdpq_mode_pop();
 }
 
+void ui_theme_list_rect(int *x0, int *y0, int *x1, int *y1) {
+    int header = ui_theme_header_height();
+    *x0 = VISIBLE_AREA_X0 + 6;
+    *y0 = VISIBLE_AREA_Y0 + header + TAB_HEIGHT + 6;
+    *x1 = VISIBLE_AREA_X1 - 6;
+    *y1 = LAYOUT_ACTIONS_SEPARATOR_Y - 4;
+}
+
+int ui_theme_list_visible_rows(void) {
+    int x0, y0, x1, y1;
+    ui_theme_list_rect(&x0, &y0, &x1, &y1);
+    int rows = (y1 - y0 - 8) / 18;
+    if (rows < 1) {
+        rows = 1;
+    }
+    if (rows > LIST_ENTRIES) {
+        rows = LIST_ENTRIES;
+    }
+    return rows;
+}
+
+void ui_theme_draw_list_panel(void) {
+    const ui_theme_t *theme = ui_theme();
+    int x0, y0, x1, y1;
+
+    if (!theme->card_frame) {
+        return;
+    }
+
+    ui_theme_list_rect(&x0, &y0, &x1, &y1);
+    rdpq_mode_push();
+    rdpq_set_mode_standard();
+    rdpq_set_prim_color(RGBA32(0x11, 0x11, 0x11, 0xC8));
+    rdpq_mode_combiner(RDPQ_COMBINER_FLAT);
+    rdpq_mode_blender(RDPQ_BLENDER_MULTIPLY);
+    rdpq_fill_rectangle(x0, y0, x1, y1);
+    rdpq_mode_pop();
+}
+
 void ui_theme_draw_header(void) {
     const ui_theme_t *theme = ui_theme();
     if (!theme->header) {

@@ -51,5 +51,8 @@ void ui_theme_draw_header(void);
 void ui_theme_draw_footer(void);
 void ui_theme_draw_splash(void);
 void ui_theme_draw_art_frame(int x, int y, int width, int height);
+void ui_theme_draw_list_panel(void);
+void ui_theme_list_rect(int *x0, int *y0, int *x1, int *y1);
+int ui_theme_list_visible_rows(void);
 
 #endif
