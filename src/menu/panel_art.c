@@ -1,5 +1,7 @@
+#include <stdlib.h>
 #include <string.h>
 
+#include "card_name.h"
 #include "panel_art.h"
 #include "ui_theme.h"
 
@@ -44,6 +46,21 @@ void panel_art_capture_surface(surface_t *image) {
         }
     }
     art_ready = true;
+}
+
+void panel_art_capture_name(const char *filename, const char *header_title, const char *game_code) {
+    char label[64];
+    surface_t *surface;
+
+    card_display_name(filename, header_title, game_code, label, sizeof(label));
+    surface = card_name_render(PANEL_ART_WIDTH, PANEL_ART_HEIGHT, label);
+    if (surface == NULL) {
+        panel_art_capture_emblem();
+        return;
+    }
+    panel_art_capture_surface(surface);
+    surface_free(surface);
+    free(surface);
 }
 
 void panel_art_capture_emblem(void) {

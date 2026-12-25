@@ -801,7 +801,7 @@ static void load(menu_t *menu) {
     /* Capture fallback art before the flashcart replaces the menu ROM. */
     cart_load_prepare_panel(menu);
     if (menu->boot_params && menu->boot_params->panel_enabled) {
-        panel_art_capture_emblem();
+        panel_art_capture_name(path_last_get(menu->load.rom_path), menu->load.rom_info.title, menu->load.rom_info.game_code);
     } else {
         panel_art_clear();
     }

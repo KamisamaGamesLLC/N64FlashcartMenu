@@ -13,6 +13,7 @@
 void panel_art_clear(void);
 void panel_art_capture_surface(surface_t *image);
 void panel_art_capture_emblem(void);
+void panel_art_capture_name(const char *filename, const char *header_title, const char *game_code);
 bool panel_art_ready(void);
 const uint16_t *panel_art_pixels(void);
 

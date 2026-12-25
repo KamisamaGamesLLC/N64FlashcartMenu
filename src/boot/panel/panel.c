@@ -148,9 +148,9 @@ static void draw_panel(void) {
     uint32_t width = *reg(VI_WIDTH);
     uint32_t type = cr & 3u;
     uint32_t bpp = (type == 3u) ? 4u : 2u;
-    uint32_t bg = (bpp == 4u) ? 0x141010FFu : 0x1085u;
+    uint32_t bg = (bpp == 4u) ? 0x2A0E14FFu : 0x2085u;
     uint32_t fg = (bpp == 4u) ? 0xFFFFFFFFu : 0xFFFFu;
-    uint32_t hi = (bpp == 4u) ? 0xE5533DFFu : 0xE28Fu;
+    uint32_t hi = (bpp == 4u) ? 0xE0B060FFu : 0xE58Du;
 
     if ((origin == 0) || (width < 160) || (width > 640) || ((type != 2u) && (type != 3u))) {
         return;

@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <rdk.h>
 
 #include "fonts.h"
@@ -25,6 +26,34 @@ static void load_default_font (char *custom_font_path) {
     rdpq_font_style(default_font, STL_GRAY, &((rdpq_fontstyle_t) { .color = RGBA32(0xA0, 0xA0, 0xA0, 0xFF) }));
 
     rdpq_text_register_font(FNT_DEFAULT, default_font);
+
+    FILE *heading_file = fopen("rom:/menu/fonts/Cinzel-Regular.font64", "rb");
+    if (heading_file) {
+        fclose(heading_file);
+        rdpq_font_t *heading = rdpq_font_load("rom:/menu/fonts/Cinzel-Regular.font64");
+        if (heading) {
+            rdpq_font_style(heading, STL_DEFAULT, &((rdpq_fontstyle_t) { .color = RGBA32(0xE0, 0xB0, 0x60, 0xFF) }));
+            rdpq_text_register_font(FNT_HEADING, heading);
+        }
+    }
+    heading_file = fopen("rom:/menu/fonts/Cinzel-Card.font64", "rb");
+    if (heading_file) {
+        fclose(heading_file);
+        rdpq_font_t *card = rdpq_font_load("rom:/menu/fonts/Cinzel-Card.font64");
+        if (card) {
+            rdpq_font_style(card, STL_DEFAULT, &((rdpq_fontstyle_t) { .color = RGBA32(0xFF, 0xFF, 0xFF, 0xFF) }));
+            rdpq_text_register_font(FNT_CARD, card);
+        }
+    }
+    heading_file = fopen("rom:/menu/fonts/Cinzel-Small.font64", "rb");
+    if (heading_file) {
+        fclose(heading_file);
+        rdpq_font_t *small = rdpq_font_load("rom:/menu/fonts/Cinzel-Small.font64");
+        if (small) {
+            rdpq_font_style(small, STL_DEFAULT, &((rdpq_fontstyle_t) { .color = RGBA32(0xFF, 0xFF, 0xFF, 0xFF) }));
+            rdpq_text_register_font(FNT_CARD_SMALL, small);
+        }
+    }
 }
 
 

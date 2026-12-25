@@ -1,9 +1,12 @@
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "../bookkeeping.h"
 #include "../fonts.h"
 #include "../ui_components/constants.h"
+#include "../ui_components/card_grid.h"
+#include "../ui_theme.h"
 #include "../sound.h"
 #include "views.h"
 
@@ -152,7 +155,25 @@ static void process(menu_t *menu) {
 
     item_clamp_selected();
 
-    if(menu->actions.go_down) {
+    if (card_grid_active(menu) && (item_count > 0) && menu->actions.go_fast && menu->actions.go_left) {
+        selected_item = card_grid_move(selected_item, item_count, -CARD_GRID_PAGE, 0);
+        sound_play_effect(SFX_CURSOR);
+    } else if (card_grid_active(menu) && (item_count > 0) && menu->actions.go_fast && menu->actions.go_right) {
+        selected_item = card_grid_move(selected_item, item_count, CARD_GRID_PAGE, 0);
+        sound_play_effect(SFX_CURSOR);
+    } else if (card_grid_active(menu) && (item_count > 0) && menu->actions.go_left && ((selected_item % CARD_GRID_COLUMNS) != 0)) {
+        selected_item = card_grid_move(selected_item, item_count, -1, 0);
+        sound_play_effect(SFX_CURSOR);
+    } else if (card_grid_active(menu) && (item_count > 0) && menu->actions.go_right && ((selected_item % CARD_GRID_COLUMNS) != (CARD_GRID_COLUMNS - 1))) {
+        selected_item = card_grid_move(selected_item, item_count, 1, 0);
+        sound_play_effect(SFX_CURSOR);
+    } else if (card_grid_active(menu) && menu->actions.go_down) {
+        selected_item = card_grid_move(selected_item, item_count, 0, 1);
+        sound_play_effect(SFX_CURSOR);
+    } else if (card_grid_active(menu) && menu->actions.go_up) {
+        selected_item = card_grid_move(selected_item, item_count, 0, -1);
+        sound_play_effect(SFX_CURSOR);
+    } else if(menu->actions.go_down) {
         item_move(step);
     } else if(menu->actions.go_up) {
         item_move(-step);
@@ -336,7 +357,26 @@ static void draw(menu_t *menu, surface_t *display) {
 
     ui_components_layout_draw_tabbed();
 
-    draw_list(menu, display);
+    if (card_grid_active(menu) && (item_count > 0) && item_list) {
+        card_grid_item_t *items = calloc((size_t) item_count, sizeof(card_grid_item_t));
+        if (items) {
+            int n = 0;
+            for (uint16_t i = 0; (i < item_max) && (n < item_count); i++) {
+                if ((item_list[i].bookkeeping_type == BOOKKEEPING_TYPE_EMPTY) || (item_list[i].primary_path == NULL)) {
+                    continue;
+                }
+                items[n].name = path_last_get(item_list[i].primary_path);
+                items[n].type = ENTRY_TYPE_ROM;
+                items[n].rom_path = path_get(item_list[i].primary_path);
+                items[n].favorite = (tab_context == BOOKKEEPING_TAB_CONTEXT_FAVORITE);
+                n++;
+            }
+            card_grid_draw(menu, items, n, selected_item);
+            free(items);
+        }
+    } else {
+        draw_list(menu, display);
+    }
 
     if(selected_item != -1) {
         ui_components_actions_bar_text_draw(

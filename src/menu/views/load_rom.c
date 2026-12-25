@@ -10,6 +10,8 @@
 #include "boot/boot.h"
 #include "utils/fs.h"
 #include "../ui_components/constants.h"
+#include "../card_name.h"
+#include "../ui_theme.h"
 #include "views.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -979,6 +981,93 @@ static void draw (menu_t *menu, surface_t *d) {
 #endif
         ui_components_layout_draw();
 
+        if (ui_theme()->card_frame && !show_extra_info_message && !show_advanced_info_message) {
+            char label[64];
+            int card_x = VISIBLE_AREA_X0 + 16;
+            int card_y = VISIBLE_AREA_Y0 + ui_theme_header_height() + 16;
+            int card_w = 176;
+            int card_h = 150;
+            int art_w = 158;
+            int art_h = 112;
+            int codes = 0;
+            int enabled = 0;
+            cheat_file_code_t *cheats = get_cheat_codes();
+
+            char header_title[21];
+            memcpy(header_title, menu->load.rom_info.title, 20);
+            header_title[20] = '\0';
+            card_display_name(rom_filename, header_title, menu->load.rom_info.game_code, label, sizeof(label));
+            if (boxart && boxart->image) {
+                art_w = boxart->image->width;
+                art_h = boxart->image->height;
+                card_w = art_w + 18;
+                card_h = art_h + 36;
+            }
+            rdpq_set_mode_fill(ui_theme()->border);
+            rdpq_fill_rectangle(card_x, card_y, card_x + card_w, card_y + 3);
+            rdpq_fill_rectangle(card_x, card_y + card_h - 3, card_x + card_w, card_y + card_h);
+            rdpq_fill_rectangle(card_x, card_y, card_x + 3, card_y + card_h);
+            rdpq_fill_rectangle(card_x + card_w - 3, card_y, card_x + card_w, card_y + card_h);
+            if (boxart && boxart->image) {
+                rdpq_mode_push();
+                rdpq_set_mode_copy(false);
+                rdpq_tex_blit(boxart->image, card_x + 9, card_y + 8, NULL);
+                rdpq_mode_pop();
+            } else {
+                card_name_draw(card_x + 9, card_y + 8, card_w - 18, card_h - 36, label);
+            }
+            rdpq_set_mode_fill(RGBA32(0x18, 0x08, 0x0C, 0xFF));
+            rdpq_fill_rectangle(card_x + 3, card_y + card_h - 24, card_x + card_w - 3, card_y + card_h - 3);
+            rdpq_text_print(
+                &(rdpq_textparms_t) { .align = ALIGN_CENTER, .width = card_w - 12, .height = 16, .wrap = WRAP_ELLIPSES },
+                FNT_DEFAULT,
+                card_x + 6,
+                card_y + card_h - 22,
+                label
+            );
+
+            for (int i = 0; i < MAX_CHEAT_CODES; i++) {
+                if (cheats[i].address || cheats[i].value) {
+                    codes++;
+                    if (cheats[i].enabled) {
+                        enabled++;
+                    }
+                }
+            }
+
+            rdpq_set_mode_fill(ui_theme()->panel);
+            rdpq_fill_rectangle(card_x + card_w + 16, card_y, VISIBLE_AREA_X1 - 12, card_y + 250);
+            rdpq_set_mode_fill(ui_theme()->border);
+            rdpq_fill_rectangle(card_x + card_w + 16, card_y, VISIBLE_AREA_X1 - 12, card_y + 2);
+            rdpq_text_print(
+                &(rdpq_textparms_t) { .width = 280, .height = 24 },
+                rdpq_text_get_font(FNT_HEADING) ? FNT_HEADING : FNT_DEFAULT,
+                card_x + card_w + 28,
+                card_y + 10,
+                label
+            );
+            rdpq_text_printf(
+                &(rdpq_textparms_t) { .width = 280, .height = 160 },
+                FNT_DEFAULT,
+                card_x + card_w + 28,
+                card_y + 42,
+                "Region  %s\nSave  %s\nCheats  %d codes, %d on\nCode  %.4s",
+                format_rom_tv_type(rom_info_get_tv_type(&menu->load.rom_info), menu->load.rom_info.features.region_free),
+                format_rom_save_type(rom_info_get_save_type(&menu->load.rom_info), menu->load.rom_info.features.controller_pak),
+                codes,
+                enabled,
+                menu->load.rom_info.game_code
+            );
+            rdpq_set_mode_fill(RGBA32(0xE5, 0x53, 0x3D, 0xFF));
+            rdpq_fill_rectangle(card_x + card_w + 28, card_y + 200, VISIBLE_AREA_X1 - 28, card_y + 236);
+            rdpq_text_print(
+                &(rdpq_textparms_t) { .align = ALIGN_CENTER, .width = 220, .height = 20 },
+                FNT_DEFAULT,
+                card_x + card_w + 36,
+                card_y + 208,
+                "Play card"
+            );
+        } else {
         ui_components_main_text_draw(
             STL_DEFAULT,
             ALIGN_CENTER, VALIGN_TOP,
@@ -1019,6 +1108,7 @@ static void draw (menu_t *menu, surface_t *d) {
             format_boolean_type(menu->load.rom_info.settings.cheats_enabled),
             format_boolean_type(menu->load.rom_info.settings.clear_rdram_enabled)
         );
+        }
 
         ui_components_actions_bar_text_draw(
             STL_DEFAULT,
@@ -1041,7 +1131,7 @@ static void draw (menu_t *menu, surface_t *d) {
             "R: Adv. Options\n"
         );
 
-        if (boxart != NULL) {
+        if (!ui_theme()->card_frame && (boxart != NULL)) {
             ui_components_boxart_draw(boxart);
             if (boxart->image) {
                 int frame_x = BOXART_X;
@@ -1224,7 +1314,7 @@ static void load (menu_t *menu) {
         if (boxart && boxart->image && !boxart->loading) {
             panel_art_capture_surface(boxart->image);
         } else {
-            panel_art_capture_emblem();
+            panel_art_capture_name(rom_filename, menu->load.rom_info.title, menu->load.rom_info.game_code);
         }
     } else {
         panel_art_clear();

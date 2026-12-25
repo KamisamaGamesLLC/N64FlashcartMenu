@@ -15,6 +15,9 @@
  */
 typedef enum {
     FNT_DEFAULT = 1, /**< Default font type */
+    FNT_HEADING = 2, /**< Serif heading font */
+    FNT_CARD = 3, /**< Smaller serif for card names */
+    FNT_CARD_SMALL = 4, /**< Smallest serif for tight cards */
 } menu_font_type_t;
 
 /**

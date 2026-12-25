@@ -1,6 +1,6 @@
 # ModRetro M64 combined test checklist
 
-Use `sc64menu.n64` from the `m64-combined-preview-8` prerelease. This build is upstream V0.4.0 plus the fork features.
+Use `sc64menu.n64` from the `m64-combined-preview-9` prerelease. This build is upstream V0.4.0 plus the fork features.
 
 ## Before you start
 
@@ -10,7 +10,12 @@ Use `sc64menu.n64` from the `m64-combined-preview-8` prerelease. This build is u
 
 ## Card theme
 
-- Boot the menu. The default look should be **Kamisama Card**: the dark Kamisama card-table background, orange-red frame, emblem, and nameplate. A previously saved SummerCart or other custom background should not appear.
+- Boot the menu. The default look should be **Kamisama Card**: maroon lattice background, gold header, and the emblem with the Kamisama Games name. A previously saved SummerCart or other custom background should not appear.
+- The file browser should open as a 3 by 2 grid of cards. D-pad moves between cards. C-Left and C-Right change page. Left on the first column, or Right on the last column, still changes tabs.
+- A US or EU cover should fill its card. A Japanese portrait cover should sit centered in the same landscape card.
+- A folder should show a folder card. A ROM with no `boxart_front.png` should show the game name, wrapped, on a maroon card with a faint emblem behind the name.
+- Settings > Browser > Browser View can switch Grid and List. List keeps the scrolling file list with the gold Card styling.
+- Open a ROM with no box art. The details card should show the wrapped game name, and the info panel should sit on the right.
 - Settings > General > Theme can switch to **Kamisama** or **Original**, then back to **Kamisama Card**.
 - Text should stay readable on the TV or HDMI output.
 - On the file browser, the card frame, nameplate, and tabs should line up, with the whole card inside the TV safe area.
