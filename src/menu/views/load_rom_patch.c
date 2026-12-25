@@ -1,6 +1,7 @@
 #include "boot/boot.h"
 #include <fatfs/ff.h>
 #include "../cart_load.h"
+#include "../panel_art.h"
 #include "../rom_patch_info.h"
 #include "../sound.h"
 #include "utils/fs.h"
@@ -33,7 +34,7 @@ static void draw_preparing_patched_rom(float progress) {
         rdpq_attach(display, NULL);
         ui_components_background_draw();
         ui_components_loader_draw(progress, "Preparing patched ROM file...");
-        rdpq_detach_show();
+        ui_components_show();
     }
 }
 
@@ -572,7 +573,7 @@ static void draw_saving_patched_rom(float progress) {
         rdpq_attach(display, NULL);
         ui_components_background_draw();
         ui_components_loader_draw(progress, "Copying patched ROM to SD...");
-        rdpq_detach_show();
+        ui_components_show();
     }
 }
 
@@ -583,7 +584,7 @@ static void draw_progress(float progress) {
         rdpq_attach(display, NULL);
         ui_components_background_draw();
         ui_components_loader_draw(progress, "Loading ROM...");
-        rdpq_detach_show();
+        ui_components_show();
     }
 }
 
@@ -594,7 +595,7 @@ static void draw_creating_save(float progress) {
         rdpq_attach(display, NULL);
         ui_components_background_draw();
         ui_components_loader_draw(progress, "Creating initial save file...");
-        rdpq_detach_show();
+        ui_components_show();
     }
 }
 
@@ -605,7 +606,7 @@ static void draw_applying_patch(float progress) {
         rdpq_attach(display, NULL);
         ui_components_background_draw();
         ui_components_loader_draw(progress, "Applying ROM patch...");
-        rdpq_detach_show();
+        ui_components_show();
     }
 }
 
@@ -615,7 +616,7 @@ static void draw_checking_patch(float progress) {
         rdpq_attach(display, NULL);
         ui_components_background_draw();
         ui_components_loader_draw(progress, "Checking patch compatibility...");
-        rdpq_detach_show();
+        ui_components_show();
     }
 }
 
@@ -741,7 +742,7 @@ static void draw(menu_t *menu, surface_t *display) {
         ui_components_context_menu_draw(get_options_context_menu(menu));
     }
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 static void load(menu_t *menu) {
@@ -797,6 +798,13 @@ static void load(menu_t *menu) {
     }
 
     sound_invalidate_rom_sources();
+    /* Capture fallback art before the flashcart replaces the menu ROM. */
+    cart_load_prepare_panel(menu);
+    if (menu->boot_params && menu->boot_params->panel_enabled) {
+        panel_art_capture_name(path_last_get(menu->load.rom_path), menu->load.rom_info.title, menu->load.rom_info.game_code);
+    } else {
+        panel_art_clear();
+    }
     cart_load_err_t cart_err = cart_load_n64_rom(menu, draw_progress);
     if (cart_err != CART_LOAD_OK) {
         discard_patched_rom_output();

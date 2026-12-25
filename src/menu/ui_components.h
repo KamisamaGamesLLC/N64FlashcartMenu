@@ -184,6 +184,7 @@ void ui_components_main_text_draw(menu_font_type_t style, rdpq_align_t align, rd
  * @param ... Additional arguments for the format string.
  */
 void ui_components_actions_bar_text_draw(menu_font_type_t style, rdpq_align_t align, rdpq_valign_t valign, char *fmt, ...);
+void ui_components_show(void);
 
 /**
  * @brief Initialize the background component.
@@ -191,6 +192,13 @@ void ui_components_actions_bar_text_draw(menu_font_type_t style, rdpq_align_t al
  * @param cache_location Location of the cache.
  */
 void ui_components_background_init(char *cache_location);
+
+/**
+ * @brief Choose Kamisama, the saved custom image, or no image.
+ *
+ * Custom mode reads sd:/menu/cache/background.data. Other modes leave that file in place.
+ */
+void ui_components_background_set_mode(int mode);
 
 /**
  * @brief Free the background component resources.

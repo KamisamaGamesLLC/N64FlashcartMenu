@@ -412,7 +412,7 @@ static void dump_single_note(int _port, int16_t selected_index) {
         controller_pak_name_notes[index_selected]
     );
     ui_components_loader_draw(0, "Saving Controller Pak note...");
-    rdpq_detach_show();
+    ui_components_show();
 
     char buffer[4096];
     size_t bytesRead;
@@ -914,7 +914,7 @@ static void draw (menu_t *menu, surface_t *d) {
     if (start_complete_dump) {
 
         if (cpakfs_stats.pages.used <= 0) {
-            rdpq_detach_show();
+            ui_components_show();
             snprintf(failure_message_note, sizeof(failure_message_note), "No data found on Controller Pak on controller %d!", controller_selected + 1);
             error_message_displayed = true;
             start_complete_dump = false;
@@ -922,7 +922,7 @@ static void draw (menu_t *menu, surface_t *d) {
 
         } else {
             ui_components_loader_draw(0, "Saving Controller Pak...");
-            rdpq_detach_show();
+            ui_components_show();
             dump_complete_cpak(controller_selected);
             start_complete_dump = false;
             return;
@@ -930,28 +930,28 @@ static void draw (menu_t *menu, surface_t *d) {
     }
 
     if (start_single_note_dump) {
-        rdpq_detach_show();
+        ui_components_show();
         dump_single_note(controller_selected, index_selected);
         start_single_note_dump = false;
         return;
     }
 
     if (start_single_note_delete) {
-        rdpq_detach_show();
+        ui_components_show();
         delete_single_note(controller_selected, index_selected);
         start_single_note_delete = false;
         return;
     }
 
     if (start_format_controller_pak) {
-        rdpq_detach_show();
+        ui_components_show();
         format_controller_pak();
         start_format_controller_pak = false;
         return;
     }
 
     if (start_serial_repair) {
-        rdpq_detach_show();
+        ui_components_show();
         uint8_t serial[CPAKFS_SERIAL_SIZE];
         cpakfs_unmount(controller_selected);
         if (!cpakfs_ensure_unique_serial(controller_selected, serial)) {
@@ -975,7 +975,7 @@ static void draw (menu_t *menu, surface_t *d) {
         return;
     }
     
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 void view_controller_pakfs_init (menu_t *menu) {

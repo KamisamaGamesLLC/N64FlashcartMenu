@@ -104,7 +104,7 @@ static void draw (menu_t *menu, surface_t *d) {
         "L|Z: OSS Libraries used\n"
     );
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 

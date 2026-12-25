@@ -9,11 +9,14 @@
 #include <string.h>
 
 #include "../ui_components.h"
+#include "../jpeg_decoder.h"
+#include "../settings.h"
 #include "constants.h"
 #include "utils/fs.h"
 
 #define CACHE_METADATA_MAGIC    (0x424B4731)
 #define BACKGROUND_CACHE_READ_CHUNK (32 * 1024)
+#define KAMISAMA_BACKGROUND_PATH "rom:/menu/backgrounds/kamisama_card_table.jpg"
 
 /**
  * @brief Structure for background image cache metadata.
@@ -39,6 +42,53 @@ typedef struct {
 } component_background_t;
 
 static component_background_t *background = NULL;
+static int background_mode = BACKGROUND_MODE_KAMISAMA;
+static bool kamisama_loading = false;
+
+static void prepare_background(component_background_t *c);
+
+static void release_background_image(component_background_t *c) {
+    rspq_wait();
+    if (c->image) {
+        surface_free(c->image);
+        free(c->image);
+        c->image = NULL;
+    }
+    if (c->image_display_list) {
+        rspq_block_free(c->image_display_list);
+        c->image_display_list = NULL;
+    }
+}
+
+static void kamisama_background_done(jpeg_err_t err, surface_t *decoded, void *callback_data) {
+    (void) callback_data;
+    kamisama_loading = false;
+    if (!background || background_mode == BACKGROUND_MODE_NONE) {
+        free(decoded);
+        return;
+    }
+    if ((err != JPEG_OK) || (decoded == NULL)) {
+        free(decoded);
+        debugf("[Background] Unable to load Kamisama background\n");
+        return;
+    }
+    background->image = decoded;
+    prepare_background(background);
+}
+
+static void start_kamisama_background(component_background_t *c) {
+    char path[] = KAMISAMA_BACKGROUND_PATH;
+
+    if (!c || c->decode_buffer.buffer == NULL || c->image || kamisama_loading) {
+        return;
+    }
+    kamisama_loading = true;
+    if (jpeg_decoder_start_into(path, DISPLAY_WIDTH, DISPLAY_HEIGHT, &c->decode_buffer,
+                                kamisama_background_done, NULL) != JPEG_OK) {
+        kamisama_loading = false;
+        debugf("[Background] Kamisama background decode did not start\n");
+    }
+}
 
 static void background_cache_cancel(component_background_t *c) {
     if (c->cache_file) {
@@ -54,60 +104,6 @@ static void expand_cache_rows(component_background_t *c, const cache_metadata_t 
     for (uint32_t y = metadata->height; y-- > 0;) {
         memmove(buffer + y * c->decode_buffer.stride, buffer + y * row_size, row_size);
     }
-}
-
-/**
- * @brief Load background image from cache file if available.
- *
- * @param c Pointer to the background component structure.
- */
-static void load_from_cache(component_background_t *c) {
-    if (!c->cache_location || c->decode_buffer.buffer == NULL) {
-        return;
-    }
-
-    FILE *f;
-
-    if ((f = fopen(c->cache_location, "rb")) == NULL) {
-        return;
-    }
-
-    cache_metadata_t cache_metadata;
-
-    if (fread(&cache_metadata, sizeof(cache_metadata), 1, f) != 1) {
-        fclose(f);
-        return;
-    }
-
-    if (cache_metadata.magic != CACHE_METADATA_MAGIC
-            || cache_metadata.width == 0 || cache_metadata.height == 0
-            || cache_metadata.width > c->decode_buffer.width
-            || cache_metadata.height > c->decode_buffer.height) {
-        fclose(f);
-        return;
-    }
-
-    uint32_t expected_size = cache_metadata.width * cache_metadata.height * 2;
-    if (cache_metadata.size != expected_size) {
-        fclose(f);
-        return;
-    }
-
-    if (fread(c->decode_buffer.buffer, cache_metadata.size, 1, f) != 1) {
-        fclose(f);
-        return;
-    }
-
-    expand_cache_rows(c, &cache_metadata);
-
-    c->image = calloc(1, sizeof(surface_t));
-    if (c->image != NULL) {
-        *c->image = surface_make(c->decode_buffer.buffer, FMT_RGBA16,
-                                 cache_metadata.width, cache_metadata.height,
-                                 c->decode_buffer.stride);
-    }
-
-    fclose(f);
 }
 
 /**
@@ -299,8 +295,7 @@ void ui_components_background_init(char *cache_location) {
         if (background->decode_buffer.buffer == NULL) {
             debugf("[Background] Unable to reserve decode buffer\n");
         }
-        load_from_cache(background);
-        prepare_background(background);
+        start_kamisama_background(background);
     }
 }
 
@@ -329,26 +324,44 @@ void ui_components_background_free(void) {
     }
 }
 
+void ui_components_background_set_mode(int mode) {
+    if (mode < BACKGROUND_MODE_KAMISAMA || mode > BACKGROUND_MODE_NONE) {
+        mode = BACKGROUND_MODE_KAMISAMA;
+    }
+    background_mode = mode;
+    if (!background) {
+        return;
+    }
+
+    background_cache_cancel(background);
+    if (kamisama_loading) {
+        jpeg_decoder_abort();
+        kamisama_loading = false;
+    }
+    release_background_image(background);
+
+    if (background_mode == BACKGROUND_MODE_CUSTOM) {
+        begin_cache_restore(background);
+        if (!background->cache_file) {
+            start_kamisama_background(background);
+        }
+    } else if (background_mode == BACKGROUND_MODE_KAMISAMA) {
+        start_kamisama_background(background);
+    }
+}
+
 void ui_components_background_clear(void) {
     if (!background) {
         return;
     }
     background_cache_cancel(background);
-    if (background->cache_location) {
-        remove(background->cache_location);
+    if (kamisama_loading) {
+        jpeg_decoder_abort();
+        kamisama_loading = false;
     }
-    // Free image and display list but keep the struct and cache_location so
-    // a new background can be set without rebooting
-    rspq_wait();
-    if (background->image) {
-        surface_free(background->image);
-        free(background->image);
-        background->image = NULL;
-    }
-    if (background->image_display_list) {
-        rspq_block_free(background->image_display_list);
-        background->image_display_list = NULL;
-    }
+    // Hide the image and keep the cache file so Custom can show it again.
+    background_mode = BACKGROUND_MODE_NONE;
+    release_background_image(background);
 }
 
 /**
@@ -373,6 +386,7 @@ void ui_components_background_replace_image(surface_t *image) {
     }
 
     background->image = image;
+    background_mode = BACKGROUND_MODE_CUSTOM;
     save_to_cache(background);
     prepare_background(background);
 }
@@ -381,8 +395,11 @@ void ui_components_background_replace_image(surface_t *image) {
  * @brief Draw the background image or clear the screen if not available.
  */
 void ui_components_background_draw(void) {
-    if (background) {
+    if (background && background_mode == BACKGROUND_MODE_CUSTOM) {
         poll_cache_restore(background);
+    }
+    if (kamisama_loading) {
+        jpeg_decoder_poll();
     }
     if (background && background->image_display_list) {
         rspq_block_run(background->image_display_list);
@@ -406,8 +423,15 @@ void ui_components_background_reload(void) {
             return;
         }
     }
-    if (!background->image && !background->cache_file) {
-        begin_cache_restore(background);
+    if (background_mode == BACKGROUND_MODE_CUSTOM) {
+        if (!background->image && !background->cache_file) {
+            begin_cache_restore(background);
+        }
+        if (!background->image && !background->cache_file) {
+            start_kamisama_background(background);
+        }
+    } else if (background_mode == BACKGROUND_MODE_KAMISAMA) {
+        start_kamisama_background(background);
     }
 }
 
@@ -416,17 +440,12 @@ void ui_components_background_image_free_only(void) {
         return;
     }
     background_cache_cancel(background);
+    if (kamisama_loading) {
+        jpeg_decoder_abort();
+        kamisama_loading = false;
+    }
     // Free image and display list, keep struct+cache_location so it can be reloaded
-    rspq_wait();
-    if (background->image) {
-        surface_free(background->image);
-        free(background->image);
-        background->image = NULL;
-    }
-    if (background->image_display_list) {
-        rspq_block_free(background->image_display_list);
-        background->image_display_list = NULL;
-    }
+    release_background_image(background);
 }
 
 surface_t *ui_components_background_get_decode_buffer(void) {

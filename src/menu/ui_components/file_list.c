@@ -11,6 +11,7 @@
 
 #include "../ui_components.h"
 #include "../fonts.h"
+#include "../ui_theme.h"
 #include "constants.h"
 
 /**
@@ -136,11 +137,18 @@ void ui_components_file_list_draw(
     int starting_position = 0;
     bool show_scrollbar = entries > visible_items;
     int header_height = column_header ? TAB_HEIGHT : 0;
-    int name_x = VISIBLE_AREA_X0 + TEXT_MARGIN_HORIZONTAL;
-    int header_y = VISIBLE_AREA_Y0 + ui_theme_header_height() + TEXT_MARGIN_VERTICAL + TAB_HEIGHT + TEXT_OFFSET_VERTICAL;
+    int list_x0, list_y0, list_x1, list_y1;
+    ui_theme_list_rect(&list_x0, &list_y0, &list_x1, &list_y1);
+    int name_x = list_x0 + TEXT_MARGIN_HORIZONTAL + (ui_theme()->card_frame ? 12 : 0);
+    int header_y = list_y0 + TEXT_OFFSET_VERTICAL;
     int name_y = header_y + header_height;
-    int name_width = (show_size ? FILE_LIST_MAX_WIDTH : VISIBLE_AREA_WIDTH - (show_scrollbar ? LIST_SCROLLBAR_WIDTH : 0))
-        - (TEXT_MARGIN_HORIZONTAL * 2);
+    int size_column_width = show_size ? (ui_theme()->card_frame ? 44 : 72) : 0;
+    int scrollbar_width = show_scrollbar ? LIST_SCROLLBAR_WIDTH : 0;
+    int name_width = (list_x1 - list_x0) - scrollbar_width - (TEXT_MARGIN_HORIZONTAL * 2) - size_column_width;
+    int fit_rows = ui_theme_list_visible_rows();
+    if (visible_items > fit_rows) {
+        visible_items = fit_rows;
+    }
 
     if (selected < 0 || selected >= entries) {
         file_list_ticker_selected = -1;
@@ -181,17 +189,25 @@ void ui_components_file_list_draw(
         );
         if (show_scrollbar) {
             ui_components_scrollbar_draw(
-                LIST_SCROLLBAR_X,
-                LIST_SCROLLBAR_Y + header_height,
+                list_x1 - LIST_SCROLLBAR_WIDTH,
+                list_y0 + header_height,
                 LIST_SCROLLBAR_WIDTH,
-                LIST_SCROLLBAR_HEIGHT - header_height,
+                list_y1 - list_y0 - header_height,
                 selected,
                 entries,
                 visible_items
             );
         }
     } else if (show_scrollbar) {
-        ui_components_list_scrollbar_draw(selected, entries, visible_items);
+        ui_components_scrollbar_draw(
+            list_x1 - LIST_SCROLLBAR_WIDTH,
+            list_y0,
+            LIST_SCROLLBAR_WIDTH,
+            list_y1 - list_y0,
+            selected,
+            entries,
+            visible_items
+        );
     }
 
     if (entries == 0) {
@@ -251,7 +267,7 @@ void ui_components_file_list_draw(
         rdpq_paragraph_builder_begin(
             &(rdpq_textparms_t) {
                 .width = name_width,
-                .height = LAYOUT_ACTIONS_SEPARATOR_Y - VISIBLE_AREA_Y0  - (TEXT_MARGIN_VERTICAL * 2) - header_height,
+                .height = list_y1 - name_y,
                 .wrap = WRAP_ELLIPSES,
                 .line_spacing = TEXT_LINE_SPACING_ADJUST,
             },
@@ -304,19 +320,34 @@ void ui_components_file_list_draw(
         int highlight_height = (layout->bbox.y1 - layout->bbox.y0) / layout->nlines;
         int highlight_y = name_y + ((selected - starting_position) * highlight_height);
 
+        if (highlight_y + highlight_height > list_y1) {
+            highlight_y = list_y1 - highlight_height;
+        }
+
         ui_components_box_draw(
-            FILE_LIST_HIGHLIGHT_X,
+            list_x0,
             highlight_y,
-            FILE_LIST_HIGHLIGHT_X + VISIBLE_AREA_WIDTH - (show_scrollbar ? LIST_SCROLLBAR_WIDTH : 0),
+            list_x1 - scrollbar_width,
             highlight_y + highlight_height,
             FILE_LIST_HIGHLIGHT_COLOR
         );
+        if (ui_theme()->card_frame) {
+            ui_components_box_draw(
+                list_x0,
+                highlight_y,
+                list_x0 + 4,
+                highlight_y + highlight_height,
+                ui_theme()->border
+            );
+        }
 
+        rdpq_set_scissor(list_x0, list_y0, list_x1 - scrollbar_width, list_y1);
         rdpq_paragraph_render(
             layout,
             name_x,
             name_y
         );
+        rdpq_set_scissor(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
 
         if (selected >= starting_position && selected < starting_position + visible_entries) {
             const char *selected_name = list[selected].name;
@@ -399,9 +430,8 @@ void ui_components_file_list_draw(
         if (show_size) {
             rdpq_paragraph_builder_begin(
                 &(rdpq_textparms_t) {
-                    .width = VISIBLE_AREA_WIDTH - (show_scrollbar ? LIST_SCROLLBAR_WIDTH : 0)
-                        - (TEXT_MARGIN_HORIZONTAL * 2),
-                    .height = LAYOUT_ACTIONS_SEPARATOR_Y - VISIBLE_AREA_Y0  - (TEXT_MARGIN_VERTICAL * 2) - header_height,
+                    .width = list_x1 - list_x0 - scrollbar_width - (TEXT_MARGIN_HORIZONTAL * 2),
+                    .height = list_y1 - name_y,
                     .align = ALIGN_RIGHT,
                     .wrap = WRAP_ELLIPSES,
                     .line_spacing = TEXT_LINE_SPACING_ADJUST,
@@ -432,13 +462,28 @@ void ui_components_file_list_draw(
 
             layout = rdpq_paragraph_builder_end();
 
+            rdpq_set_scissor(list_x0, list_y0, list_x1 - scrollbar_width, list_y1);
             rdpq_paragraph_render(
                 layout,
-                VISIBLE_AREA_X0 + TEXT_MARGIN_HORIZONTAL,
+                list_x0 + TEXT_MARGIN_HORIZONTAL,
                 name_y
             );
+            rdpq_set_scissor(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
 
             rdpq_paragraph_free(layout);
+        }
+
+        if (ui_theme()->card_frame) {
+            int highlight_height = 18;
+            for (int i = 0; i < visible_entries; i++) {
+                entry_t *entry = &list[starting_position + i];
+                int row_y = name_y + (i * highlight_height);
+                if (entry->type == ENTRY_TYPE_DIR) {
+                    rdpq_set_mode_fill(ui_theme()->border);
+                    rdpq_fill_rectangle(list_x0 + 6, row_y + 6, list_x0 + 16, row_y + 14);
+                    rdpq_fill_rectangle(list_x0 + 6, row_y + 4, list_x0 + 11, row_y + 7);
+                }
+            }
         }
     }
 }

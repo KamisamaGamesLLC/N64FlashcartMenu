@@ -1,6 +1,7 @@
 #include <errno.h>
 #include <miniz.h>
 #include <miniz_zip.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -13,6 +14,10 @@
 #include "utils/fs.h"
 #include "views.h"
 #include "../sound.h"
+#include "../game_background.h"
+#include "../ui_theme.h"
+#include "../ui_components/card_preview.h"
+#include "../bookkeeping.h"
 
 static const char *archive_extensions[] = { "zip", NULL };
 static const char *cheat_extensions[] = {"cht", "datel", NULL};
@@ -728,13 +733,50 @@ static void process (menu_t *menu) {
 static void draw (menu_t *menu, surface_t *d) {
     rdpq_attach(d, NULL);
 
-    ui_components_background_draw();
+    if (menu->settings.browser_screenshot_background &&
+        menu->browser.entry &&
+        (menu->browser.entry->type == ENTRY_TYPE_ROM)) {
+        path_t *rom_path = path_clone_push(menu->browser.directory, menu->browser.entry->name);
+        game_background_draw_rom(menu, path_get(rom_path), true);
+        path_free(rom_path);
+    } else {
+        ui_components_background_draw();
+    }
 
+    ui_theme_set_header_label("COLLECTION");
+    ui_theme_set_browser_split(card_preview_active());
     ui_components_tabs_common_draw(0);
 
     ui_components_layout_draw_tabbed();
 
-    ui_components_file_list_draw(menu->browser.list, menu->browser.entries, menu->browser.selected, LIST_ENTRIES, true, NULL, NULL);
+    ui_components_file_list_draw(menu->browser.list, menu->browser.entries, menu->browser.selected, ui_theme_list_visible_rows(), true, NULL, NULL);
+
+    if (card_preview_active()) {
+        card_preview_item_t item = {0};
+        path_t *owned = NULL;
+        if (menu->browser.entry) {
+            item.name = menu->browser.entry->name;
+            item.type = menu->browser.entry->type;
+            owned = path_clone_push(menu->browser.directory, menu->browser.entry->name);
+            if (menu->browser.entry->type == ENTRY_TYPE_ROM) {
+                item.rom_path = path_get(owned);
+                for (int f = 0; f < FAVORITES_COUNT; f++) {
+                    if (menu->bookkeeping.favorite_items[f].primary_path &&
+                        (strcmp(path_get(menu->bookkeeping.favorite_items[f].primary_path), item.rom_path) == 0)) {
+                        item.favorite = true;
+                        break;
+                    }
+                }
+            } else if (menu->browser.entry->type == ENTRY_TYPE_DIR) {
+                item.folder_path = path_get(owned);
+            }
+        }
+        card_preview_draw(menu, menu->browser.entry ? &item : NULL);
+        if (owned) {
+            path_free(owned);
+        }
+    }
+    ui_theme_set_browser_split(false);
 
     const char *action = NULL;
 
@@ -780,7 +822,14 @@ static void draw (menu_t *menu, surface_t *d) {
         menu->browser.entries == 0 ? STL_GRAY : STL_DEFAULT
     );
 
-    if (menu->current_time >= 0) {
+    if (ui_theme()->card_frame) {
+        char clock[32] = "";
+        if (menu->current_time >= 0) {
+            snprintf(clock, sizeof(clock), "%s", ctime(&menu->current_time));
+            clock[strcspn(clock, "\n")] = '\0';
+        }
+        ui_theme_footer_set("A Load|B Back|C Fast scroll|Tabs|START Settings|R Options", clock);
+    } else if (menu->current_time >= 0) {
         ui_components_actions_bar_text_draw(
             STL_DEFAULT,
             ALIGN_CENTER, VALIGN_TOP,
@@ -801,7 +850,7 @@ static void draw (menu_t *menu, surface_t *d) {
 
     ui_components_context_menu_draw(&settings_context_menu);
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 

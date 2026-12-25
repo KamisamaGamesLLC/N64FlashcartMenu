@@ -65,6 +65,20 @@ typedef enum {
 #define X106_XOR_CONSTANT (0x0260BCD5)
 #define X106_ENC_START (0x13C)
 
+static cic_type_t last_cic = CIC_6101;
+static uint32_t last_ipl3_before = 0;
+static uint32_t last_ipl3_after = 0;
+static uint32_t last_patch_offset = 0;
+static bool last_ipl3_patched = false;
+static uint32_t last_engine_address = 0;
+
+cic_type_t cheats_last_cic(void) { return last_cic; }
+uint32_t cheats_last_ipl3_before(void) { return last_ipl3_before; }
+uint32_t cheats_last_ipl3_after(void) { return last_ipl3_after; }
+uint32_t cheats_last_patch_offset(void) { return last_patch_offset; }
+bool cheats_last_ipl3_patched(void) { return last_ipl3_patched; }
+uint32_t cheats_last_engine_address(void) { return last_engine_address; }
+
 /**
  * @brief Get the XOR value for a given offset in the CIC x106 encrypted area.
  *
@@ -112,6 +126,10 @@ static bool cheats_patch_ipl3 (cic_type_t cic_type, io32_t *target) {
     //       Libdragon IPL3 could be brute-force signed with any retail
     //       CIC seed and checksum, and we support only retail libultra IPL3
     uint32_t test_instruction = cpu_io_read(&ipl3[patch_offset]);
+    last_cic = cic_type;
+    last_patch_offset = patch_offset;
+    last_ipl3_before = test_instruction;
+    last_ipl3_patched = false;
     if (cic_type == CIC_x106) {
         // NOTE: CIC x106 IPL3 is partially scrambled
         test_instruction ^= cheats_calc_x106_xor(cic_get_seed(cic_type), patch_offset - X106_ENC_START);
@@ -136,6 +154,8 @@ static bool cheats_patch_ipl3 (cic_type_t cic_type, io32_t *target) {
     }
 
     cpu_io_write(&ipl3[patch_offset], j_instruction);
+    last_ipl3_after = cpu_io_read(&ipl3[patch_offset]);
+    last_ipl3_patched = true;
 
     return false;
 }
@@ -219,11 +239,13 @@ bool cheats_install (cic_type_t cic_type, uint32_t *cheat_list, bool igr_enabled
     io32_t *patcher_start = (io32_t *)(PATCHER_ADDRESS);
     io32_t *patcher_p = patcher_start;
 
+    last_cic = cic_type;
     if (cheats_patch_ipl3(cic_type, patcher_start)) {
         return false;
     }
 
     io32_t *final_engine_address = cheat_list ? cheats_get_engine_address(cheat_list) : (io32_t *)(DEFAULT_ENGINE_ADDRESS);
+    last_engine_address = (uint32_t) final_engine_address;
 
     if (igr_enabled || panel_enabled) {
         hook_survive_install((uint32_t) final_engine_address, debug_enabled);

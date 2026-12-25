@@ -1,9 +1,11 @@
 #include <rdk.h>
+#include <stdio.h>
 
 #include "boot_io.h"
 #include "boot.h"
 #include "cheats.h"
 #include "cic.h"
+#include "hook_survive.h"
 #include "in_game_panel.h"
 #include "menu/panel_art.h"
 #include "reboot.h"
@@ -159,6 +161,34 @@ void boot (boot_params_t *params) {
     }
 
     bool cheats_installed = cheats_install(cic_type, params->cheat_list, params->igr_enabled, panel_installed, params->igr_debug);
+
+    {
+        FILE *file = fopen("sd:/menu/ingame_boot.txt", "w");
+        if (file) {
+            uint32_t checksum = 0;
+            volatile uint32_t *panel = (volatile uint32_t *) IN_GAME_PANEL_ADDRESS;
+            volatile uint32_t *vector = (volatile uint32_t *) 0xA0000180;
+            for (uint32_t i = 0; i < 64; i++) {
+                checksum = (checksum * 33u) + panel[i];
+            }
+            fprintf(file, "setting_panel=%s\n", params->panel_enabled ? "on" : "off");
+            fprintf(file, "setting_igr=%s\n", params->igr_enabled ? "on" : "off");
+            fprintf(file, "setting_debug=%s\n", params->igr_debug ? "on" : "off");
+            fprintf(file, "panel_installed=%s\n", panel_installed ? "yes" : "no");
+            fprintf(file, "hook_installed=%s\n", cheats_installed ? "yes" : "no");
+            fprintf(file, "cic=%d\n", (int) cic_type);
+            fprintf(file, "ipl3_patched=%s\n", cheats_last_ipl3_patched() ? "yes" : "no");
+            fprintf(file, "ipl3_offset=%lu\n", (unsigned long) cheats_last_patch_offset());
+            fprintf(file, "ipl3_before=0x%08lX\n", (unsigned long) cheats_last_ipl3_before());
+            fprintf(file, "ipl3_after=0x%08lX\n", (unsigned long) cheats_last_ipl3_after());
+            fprintf(file, "engine=0x%08lX\n", (unsigned long) cheats_last_engine_address());
+            fprintf(file, "survive=0x%08lX\n", (unsigned long) hook_survive_entry());
+            fprintf(file, "vector_before=0x%08lX 0x%08lX\n", (unsigned long) vector[0], (unsigned long) vector[1]);
+            fprintf(file, "panel_checksum=0x%08lX\n", (unsigned long) checksum);
+            fprintf(file, "method=ipl3-patcher+survive\n");
+            fclose(file);
+        }
+    }
 
     register uint32_t clear_rdram asm ("s1");
     register uint32_t skip_rdram_reset asm ("a0");

@@ -245,32 +245,113 @@ hook_runtime_start:
     addiu   $k1, $k1, 1
     sw      $k1, 0x14($k0)
 
+    /* Re-arm the exception jump if the game restored its own vector.
+     * Only k0/k1 are safe here; the interrupted game owns the other registers. */
+    lui     $k0, 0x807C
+    ori     $k0, $k0, 0x4F00
+    lw      $k1, 0x00($k0)
+    beq     $k1, $zero, runtime_marker
+    nop
+    srl     $k1, $k1, 2
+    lui     $k0, 0x0800
+    or      $k1, $k1, $k0
+    lui     $k0, 0x8000
+    lw      $k0, 0x0180($k0)
+    beq     $k0, $k1, runtime_marker
+    nop
+    lui     $k0, 0x8000
+    sw      $k1, 0x0180($k0)
+    sw      $zero, 0x0184($k0)
+    lui     $k0, 0x807C
+    ori     $k0, $k0, 0x4F00
+    ori     $k1, $zero, 3
+    sw      $k1, 0x20($k0)            /* method 3: runtime re-arm */
+
+runtime_marker:
+    lui     $k0, 0x807C
+    ori     $k0, $k0, 0x4F00
     lw      $k1, 0x18($k0)
     beq     $k1, $zero, runtime_exit
     nop
 
-    /* Debug marker: paint a few pixels if the VI origin looks valid. */
+    /* Paint into whatever VI_ORIGIN points at. 4x4 at 320, 8x8 at 640. */
     lui     $k1, 0xA440
     lw      $k1, 0x0004($k1)
     beq     $k1, $zero, runtime_exit
     nop
     lui     $k0, 0xA000
     or      $k1, $k1, $k0
-    lui     $k0, 0x807C
-    ori     $k0, $k0, 0x4F00
-    lw      $k0, 0x1C($k0)
+    lui     $k0, 0xA440
+    lw      $k0, 0x0008($k0)          /* VI_WIDTH */
+    slti    $k0, $k0, 400
+    bne     $k0, $zero, runtime_color
+    ori     $k0, $zero, 4
+    ori     $k0, $zero, 8
+runtime_color:
+    /* k0 = block size, k1 = framebuffer. Save them in the status scratch. */
+    lui     $at, 0x807C
+    ori     $at, $at, 0x4F00
+    sw      $k0, 0x24($at)
+    sw      $k1, 0x28($at)
+    lw      $k0, 0x1C($at)
     bne     $k0, $zero, runtime_combo_color
     nop
-    ori     $k0, $zero, 0xF801        /* red: hook is running */
+    ori     $k0, $zero, 0xF801
     b       runtime_paint
     nop
 runtime_combo_color:
-    ori     $k0, $zero, 0xFFE0        /* yellow: combo seen */
+    ori     $k0, $zero, 0xFFE0
 runtime_paint:
+    /* Paint a square using the saved origin. Width step comes from VI_WIDTH. */
+    lui     $at, 0x807C
+    ori     $at, $at, 0x4F00
+    lw      $k1, 0x28($at)
+    lui     $at, 0xA440
+    lw      $at, 0x0008($at)
+    sll     $at, $at, 1               /* bytes per row */
+    /* first row */
     sh      $k0, 0($k1)
     sh      $k0, 2($k1)
     sh      $k0, 4($k1)
     sh      $k0, 6($k1)
+    addu    $k1, $k1, $at
+    sh      $k0, 0($k1)
+    sh      $k0, 2($k1)
+    sh      $k0, 4($k1)
+    sh      $k0, 6($k1)
+    addu    $k1, $k1, $at
+    sh      $k0, 0($k1)
+    sh      $k0, 2($k1)
+    sh      $k0, 4($k1)
+    sh      $k0, 6($k1)
+    addu    $k1, $k1, $at
+    sh      $k0, 0($k1)
+    sh      $k0, 2($k1)
+    sh      $k0, 4($k1)
+    sh      $k0, 6($k1)
+    lui     $at, 0x807C
+    ori     $at, $at, 0x4F00
+    lw      $k1, 0x24($at)
+    slti    $k1, $k1, 8
+    bne     $k1, $zero, runtime_exit
+    nop
+    /* 640-wide: four more rows and four more pixels. */
+    lw      $k1, 0x28($at)
+    lui     $at, 0xA440
+    lw      $at, 0x0008($at)
+    sll     $at, $at, 1
+    addu    $k1, $k1, $at
+    addu    $k1, $k1, $at
+    addu    $k1, $k1, $at
+    addu    $k1, $k1, $at
+    sh      $k0, 0($k1)
+    sh      $k0, 2($k1)
+    sh      $k0, 4($k1)
+    sh      $k0, 6($k1)
+    sh      $k0, 8($k1)
+    sh      $k0, 10($k1)
+    sh      $k0, 12($k1)
+    sh      $k0, 14($k1)
 
 runtime_exit:
     lui     $k0, 0x807C

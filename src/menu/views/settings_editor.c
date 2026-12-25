@@ -129,6 +129,17 @@ static void set_igr_enabled_type(menu_t *menu, void *arg) {
     settings_save(&menu->settings);
 }
 
+static void set_browser_screenshot_background_type(menu_t *menu, void *arg) {
+    menu->settings.browser_screenshot_background = (bool)(uintptr_t)(arg);
+    settings_save(&menu->settings);
+}
+
+static void set_background_mode_type(menu_t *menu, void *arg) {
+    menu->settings.background_mode = (int)(uintptr_t)(arg);
+    ui_components_background_set_mode(menu->settings.background_mode);
+    settings_save(&menu->settings);
+}
+
 static void set_ui_theme_type(menu_t *menu, void *arg) {
     menu->settings.ui_theme = (int)(uintptr_t)(arg);
     ui_theme_set(menu->settings.ui_theme);
@@ -177,8 +188,9 @@ static void set_rumble_enabled_type (menu_t *menu, void *arg) {
 
 static void remove_background_image (menu_t *menu, void *arg) {
     (void)arg;
-    (void)menu;
-    ui_components_background_clear();
+    menu->settings.background_mode = BACKGROUND_MODE_NONE;
+    ui_components_background_set_mode(BACKGROUND_MODE_NONE);
+    settings_save(&menu->settings);
 }
 
 static void request_reset_settings(menu_t *menu, void *arg) {
@@ -481,20 +493,62 @@ static const char *get_rom_autoload_value(menu_t *menu) {
 #endif
 
 static int get_ui_theme_current_selection(menu_t *menu) {
-    return menu->settings.ui_theme == UI_THEME_ORIGINAL ? 1 : 0;
+    if (menu->settings.ui_theme == UI_THEME_KAMISAMA) {
+        return 1;
+    }
+    if (menu->settings.ui_theme == UI_THEME_ORIGINAL) {
+        return 2;
+    }
+    return 0;
 }
 
 static component_context_menu_t set_ui_theme_context_menu = {
     .get_default_selection = get_ui_theme_current_selection,
     .list = {
+        {.text = "Kamisama Card", .action = set_ui_theme_type, .arg = (void *)(uintptr_t)(UI_THEME_KAMISAMA_CARD) },
         {.text = "Kamisama", .action = set_ui_theme_type, .arg = (void *)(uintptr_t)(UI_THEME_KAMISAMA) },
         {.text = "Original", .action = set_ui_theme_type, .arg = (void *)(uintptr_t)(UI_THEME_ORIGINAL) },
     COMPONENT_CONTEXT_MENU_LIST_END,
 }};
 
+static int get_background_mode_current_selection(menu_t *menu) {
+    if (menu->settings.background_mode == BACKGROUND_MODE_CUSTOM) {
+        return 1;
+    }
+    if (menu->settings.background_mode == BACKGROUND_MODE_NONE) {
+        return 2;
+    }
+    return 0;
+}
+
+static component_context_menu_t set_background_mode_context_menu = {
+    .get_default_selection = get_background_mode_current_selection,
+    .list = {
+        {.text = "Kamisama", .action = set_background_mode_type, .arg = (void *)(uintptr_t)(BACKGROUND_MODE_KAMISAMA) },
+        {.text = "Custom image", .action = set_background_mode_type, .arg = (void *)(uintptr_t)(BACKGROUND_MODE_CUSTOM) },
+        {.text = "None", .action = set_background_mode_type, .arg = (void *)(uintptr_t)(BACKGROUND_MODE_NONE) },
+    COMPONENT_CONTEXT_MENU_LIST_END,
+}};
+
+static int get_browser_screenshot_background_current_selection(menu_t *menu) {
+    return menu->settings.browser_screenshot_background ? 0 : 1;
+}
+
+static component_context_menu_t set_browser_screenshot_background_context_menu = {
+    .get_default_selection = get_browser_screenshot_background_current_selection,
+    .list = {
+        {.text = "On", .action = set_browser_screenshot_background_type, .arg = (void *)(uintptr_t)(true) },
+        {.text = "Off", .action = set_browser_screenshot_background_type, .arg = (void *)(uintptr_t)(false) },
+    COMPONENT_CONTEXT_MENU_LIST_END,
+}};
+
 static const settings_row_t general_settings[] = {
     { "Theme", &set_ui_theme_context_menu, NULL, NULL,
-      "Kamisama is the default look. Original restores the previous menu colors." },
+      "Kamisama Card is the default look. Kamisama and Original stay available." },
+    { "Browser Screenshots", &set_browser_screenshot_background_context_menu, NULL, NULL,
+      "Show a game screenshot behind the file browser after the cursor rests. Off by default so scrolling stays fast." },
+    { "Background", &set_background_mode_context_menu, NULL, NULL,
+      "Kamisama uses the card-table image and ignores a previously saved custom background. Custom image shows the saved picture. None hides both. The saved picture stays on the SD card." },
     { "Default Directory", NULL, get_default_directory_value, request_default_directory_reset,
       "Set this from a folder in the browser using R and \"Set current directory as default\".\n"
       "Press A here to reset it to / immediately." },
@@ -743,6 +797,8 @@ static void draw (menu_t *menu, surface_t *d) {
     rdpq_attach(d, NULL);
 
     ui_components_background_draw();
+    ui_theme_set_browser_split(false);
+    ui_theme_set_header_label("SETTINGS");
     const settings_tab_t *tab = &settings_tabs[selected_settings_tab];
     populate_settings_list(menu, tab);
 
@@ -812,7 +868,8 @@ static void draw (menu_t *menu, surface_t *d) {
             );
         } else {
             ui_components_messagebox_draw(
-                "Remove the background image?\n\n"
+                "Hide the custom background?\n\n"
+                "The saved picture stays on the SD card.\n\n"
                 "A: Yes        B: No"
             );
         }
@@ -827,7 +884,7 @@ static void draw (menu_t *menu, surface_t *d) {
         );
     }
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 

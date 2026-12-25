@@ -4,7 +4,7 @@
  * @ingroup boot
  */
 
-#include <libdragon.h>
+#include <rdk.h>
 #include <stdbool.h>
 #include <stdint.h>
 

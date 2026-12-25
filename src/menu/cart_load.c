@@ -438,7 +438,11 @@ void cart_load_prepare_igr(menu_t *menu) {
              (cart_type == CART_SC) &&
              expansion_pak_present();
     menu->boot_params->igr_enabled = enable;
-    menu->boot_params->igr_debug = enable && menu->settings.igr_debug_enabled;
+    if (enable && menu->settings.igr_debug_enabled) {
+        menu->boot_params->igr_debug = true;
+    } else if (!menu->boot_params->panel_enabled) {
+        menu->boot_params->igr_debug = false;
+    }
 
     if (enable) {
         flashcart_set_next_boot_mode(FLASHCART_REBOOT_MODE_MENU);

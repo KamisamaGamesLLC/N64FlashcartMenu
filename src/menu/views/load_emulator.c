@@ -88,7 +88,7 @@ static void draw (menu_t *menu, surface_t *d) {
         );
     }
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 static void draw_progress (float progress) {
@@ -101,7 +101,7 @@ static void draw_progress (float progress) {
 
         ui_components_loader_draw(progress, "Loading emulated ROM...");
 
-        rdpq_detach_show();
+        ui_components_show();
     }
 }
 

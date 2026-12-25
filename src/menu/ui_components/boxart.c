@@ -12,6 +12,7 @@
 #include "../jpeg_decoder.h"
 #include "../png_decoder.h"
 #include "../rom_info.h"
+#include "card_preview.h"
 #include "constants.h"
 #include "utils/fs.h"
 
@@ -172,6 +173,17 @@ component_boxart_t *ui_components_boxart_init(const char *storage_prefix, const 
                 path_push(path, "boxart_top.png");
                 break;
             default:
+                path_push(path, "boxart_front.sprite");
+                if (file_exists(path_get(path))) {
+                    surface_t *sprite_image = card_art_load_sprite(path_get(path));
+                    if (sprite_image) {
+                        b->loading = false;
+                        b->image = sprite_image;
+                        path_free(path);
+                        return b;
+                    }
+                }
+                path_pop(path);
                 path_push(path, "boxart_front.png");
                 break;
         }

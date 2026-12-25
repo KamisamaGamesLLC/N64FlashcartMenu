@@ -5,6 +5,7 @@
 
 #include "../jpeg_decoder.h"
 #include "../png_decoder.h"
+#include "../settings.h"
 #include "utils/fs.h"
 #include "views.h"
 
@@ -125,7 +126,7 @@ static void draw (menu_t *menu, surface_t *d) {
         }
     }
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 static void deinit (menu_t *menu) {
@@ -142,6 +143,8 @@ static void deinit (menu_t *menu) {
     if (image) {
         if (image_set_as_background) {
             ui_components_background_replace_image(image);
+            menu->settings.background_mode = BACKGROUND_MODE_CUSTOM;
+            settings_save(&menu->settings);
         } else {
             surface_free(image);
             free(image);

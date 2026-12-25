@@ -7,6 +7,7 @@
 #include <stdarg.h>
 
 #include "../ui_components.h"
+#include "../ui_theme.h"
 #include "../fonts.h"
 #include "constants.h"
 
@@ -63,6 +64,17 @@ void ui_components_border_draw (int x0, int y0, int x1, int y1) {
 void ui_components_layout_draw_tabbed (void) {
     ui_theme_draw_header();
     ui_theme_draw_footer();
+    ui_theme_draw_list_panel();
+
+    if (ui_theme()->card_frame) {
+        ui_components_box_draw(VISIBLE_AREA_X0, VISIBLE_AREA_Y0, VISIBLE_AREA_X0 + 2, VISIBLE_AREA_Y1, BORDER_COLOR);
+        ui_components_box_draw(VISIBLE_AREA_X1 - 2, VISIBLE_AREA_Y0, VISIBLE_AREA_X1, VISIBLE_AREA_Y1, BORDER_COLOR);
+        ui_components_box_draw(VISIBLE_AREA_X0, VISIBLE_AREA_Y0, VISIBLE_AREA_X1, VISIBLE_AREA_Y0 + 2, BORDER_COLOR);
+        ui_components_box_draw(VISIBLE_AREA_X0, VISIBLE_AREA_Y1 - 2, VISIBLE_AREA_X1, VISIBLE_AREA_Y1, BORDER_COLOR);
+        ui_components_box_draw(VISIBLE_AREA_X0, LAYOUT_ACTIONS_SEPARATOR_Y, VISIBLE_AREA_X1, LAYOUT_ACTIONS_SEPARATOR_Y + 2, BORDER_COLOR);
+        return;
+    }
+
     ui_components_border_draw(
         VISIBLE_AREA_X0,
         VISIBLE_AREA_Y0 + ui_theme_header_height() + TAB_HEIGHT + BORDER_THICKNESS,
@@ -85,6 +97,16 @@ void ui_components_layout_draw_tabbed (void) {
 void ui_components_layout_draw (void) {
     ui_theme_draw_header();
     ui_theme_draw_footer();
+
+    if (ui_theme()->card_frame) {
+        ui_components_box_draw(VISIBLE_AREA_X0, VISIBLE_AREA_Y0, VISIBLE_AREA_X0 + 2, VISIBLE_AREA_Y1, BORDER_COLOR);
+        ui_components_box_draw(VISIBLE_AREA_X1 - 2, VISIBLE_AREA_Y0, VISIBLE_AREA_X1, VISIBLE_AREA_Y1, BORDER_COLOR);
+        ui_components_box_draw(VISIBLE_AREA_X0, VISIBLE_AREA_Y0, VISIBLE_AREA_X1, VISIBLE_AREA_Y0 + 2, BORDER_COLOR);
+        ui_components_box_draw(VISIBLE_AREA_X0, VISIBLE_AREA_Y1 - 2, VISIBLE_AREA_X1, VISIBLE_AREA_Y1, BORDER_COLOR);
+        ui_components_box_draw(VISIBLE_AREA_X0, LAYOUT_ACTIONS_SEPARATOR_Y, VISIBLE_AREA_X1, LAYOUT_ACTIONS_SEPARATOR_Y + 2, BORDER_COLOR);
+        return;
+    }
+
     ui_components_border_draw(
         VISIBLE_AREA_X0,
         VISIBLE_AREA_Y0 + ui_theme_header_height(),
@@ -312,26 +334,35 @@ void ui_components_actions_bar_text_draw (menu_font_type_t style, rdpq_align_t a
     char *formatted = vasnprintf(buffer, &nbytes, fmt, va);
     va_end(va);
 
-    rdpq_text_printn(
-        &(rdpq_textparms_t) {
-            .style_id = style,
-            .width = VISIBLE_AREA_WIDTH - (TEXT_MARGIN_HORIZONTAL * 2),
-            .height = VISIBLE_AREA_Y1 - LAYOUT_ACTIONS_SEPARATOR_Y - BORDER_THICKNESS - (TEXT_MARGIN_VERTICAL * 2),
-            .align = align,
-            .valign = valign,
-            .wrap = WRAP_ELLIPSES,
-            .line_spacing = TEXT_LINE_SPACING_ADJUST,
-        },
-        FNT_DEFAULT,
-        VISIBLE_AREA_X0 + TEXT_MARGIN_HORIZONTAL,
-        LAYOUT_ACTIONS_SEPARATOR_Y + BORDER_THICKNESS + TEXT_MARGIN_VERTICAL + TEXT_OFFSET_VERTICAL,
-        formatted,
-        nbytes
-    );
+    if (ui_theme()->card_frame) {
+        ui_theme_footer_note(align, formatted);
+    } else {
+        rdpq_text_printn(
+            &(rdpq_textparms_t) {
+                .style_id = style,
+                .width = VISIBLE_AREA_WIDTH - (TEXT_MARGIN_HORIZONTAL * 2),
+                .height = VISIBLE_AREA_Y1 - LAYOUT_ACTIONS_SEPARATOR_Y - BORDER_THICKNESS - (TEXT_MARGIN_VERTICAL * 2),
+                .align = align,
+                .valign = valign,
+                .wrap = WRAP_ELLIPSES,
+                .line_spacing = TEXT_LINE_SPACING_ADJUST,
+            },
+            FNT_DEFAULT,
+            VISIBLE_AREA_X0 + TEXT_MARGIN_HORIZONTAL,
+            LAYOUT_ACTIONS_SEPARATOR_Y + BORDER_THICKNESS + TEXT_MARGIN_VERTICAL + TEXT_OFFSET_VERTICAL,
+            formatted,
+            nbytes
+        );
+    }
 
     if (formatted != buffer) {
         free(formatted);
     }
+}
+
+void ui_components_show(void) {
+    ui_theme_footer_flush();
+    rdpq_detach_show();
 }
 
 /**
@@ -343,7 +374,10 @@ void ui_components_actions_bar_text_draw (menu_font_type_t style, rdpq_align_t a
  * @param width Width of each tab.
  */
 void ui_components_tabs_draw(const char **text, int count, int selected, float width ) {
-    float starting_x = VISIBLE_AREA_X0;
+    float starting_x = VISIBLE_AREA_X0 + (ui_theme()->card_frame ? 4 : 0);
+    if (ui_theme()->card_frame) {
+        width = (VISIBLE_AREA_X1 - VISIBLE_AREA_X0 - 8) / (float) count;
+    }
 
     float x = starting_x;
     float y = OVERSCAN_HEIGHT + ui_theme_header_height();

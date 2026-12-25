@@ -239,7 +239,7 @@ static void draw (menu_t *menu, surface_t *d) {
         ui_components_context_menu_draw(&options_context_menu);
     }
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 static void draw_progress (float progress) {
@@ -252,7 +252,7 @@ static void draw_progress (float progress) {
 
         ui_components_loader_draw(progress, "Loading 64DD disk...");
 
-        rdpq_detach_show();
+        ui_components_show();
     }
 }
 

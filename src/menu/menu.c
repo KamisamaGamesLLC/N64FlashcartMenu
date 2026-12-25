@@ -25,6 +25,7 @@
 #include "shadow_cpak.h"
 #include "sound.h"
 #include "ui_theme.h"
+#include "ui_components/card_preview.h"
 #include "usb_comm.h"
 #include "utils/fs.h"
 #include "views/views.h"
@@ -123,6 +124,7 @@ static void menu_init (boot_params_t *boot_params) {
 
     path_push(path, BACKGROUND_CACHE_FILE);
     ui_components_background_init(path_get(path));
+    ui_components_background_set_mode(menu->settings.background_mode);
     path_pop(path);
     path_pop(path);
 
@@ -163,6 +165,7 @@ static void menu_deinit (menu_t *menu) {
     
     ui_components_background_free();
     ui_components_file_list_free();
+    card_preview_free();
     rspq_wait();  // Execute deferred callbacks (e.g., display list freeing) before closing RSPQ
 
     hdmi_send_game_id(menu->boot_params);
@@ -299,7 +302,18 @@ void menu_run (boot_params_t *boot_params) {
 
         sound_poll();
 
-        png_decoder_poll();
+        {
+            bool nav_held = false;
+            JOYPAD_PORT_FOREACH (i) {
+                if (joypad_get_direction(i, JOYPAD_2D_DPAD | JOYPAD_2D_STICK | JOYPAD_2D_C) != JOYPAD_8WAY_NONE) {
+                    nav_held = true;
+                    break;
+                }
+            }
+            if (!nav_held) {
+                png_decoder_poll();
+            }
+        }
         jpeg_decoder_poll();
 
         usb_comm_poll(menu);

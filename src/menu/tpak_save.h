@@ -10,7 +10,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <libdragon.h>
+#include <rdk.h>
 
 #define TPAK_SAVE_DIR "sd:/tpak_saves"
 #define TPAK_TITLE_MAX 17

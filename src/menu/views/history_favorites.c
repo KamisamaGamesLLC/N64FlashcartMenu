@@ -1,9 +1,12 @@
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "../bookkeeping.h"
 #include "../fonts.h"
 #include "../ui_components/constants.h"
+#include "../ui_components/card_preview.h"
+#include "../ui_theme.h"
 #include "../sound.h"
 #include "views.h"
 
@@ -245,88 +248,110 @@ static void draw_list(menu_t *menu, surface_t *display) {
         visible_entries = BOOKKEEPING_VISIBLE_ENTRIES;
     }
 
-    ui_components_list_scrollbar_draw(selected_item, item_count, BOOKKEEPING_VISIBLE_ENTRIES);
-
-    if ((selected_item >= starting_position) &&
-        (selected_item < (starting_position + visible_entries))) {
-        highlight_y = VISIBLE_AREA_Y0 + ui_theme_header_height() + TEXT_MARGIN_VERTICAL + TAB_HEIGHT + TEXT_OFFSET_VERTICAL +
-                      ((selected_item - starting_position) * BOOKKEEPING_ENTRY_HEIGHT);
-
-        ui_components_box_draw(
-            VISIBLE_AREA_X0,
-            highlight_y,
-            VISIBLE_AREA_X0 + FILE_LIST_HIGHLIGHT_WIDTH,
-            highlight_y + (BOOKKEEPING_ENTRY_HEIGHT + 1),
-            FILE_LIST_HIGHLIGHT_COLOR
-        );
-    }
-
-    buffer[0] = 0;
-
-    for (int i = 0; i < visible_entries; i++) {
-        int index = starting_position + i;
-        const char *primary_name = "";
-        const char *secondary_name = "";
-
-        if ((index < 0) || (index >= item_max) || (item_list == NULL)) {
-            break;
+    {
+        int list_x0 = VISIBLE_AREA_X0;
+        int list_y0 = VISIBLE_AREA_Y0 + ui_theme_header_height() + TEXT_MARGIN_VERTICAL + TAB_HEIGHT;
+        int list_x1 = VISIBLE_AREA_X1;
+        int list_y1 = LAYOUT_ACTIONS_SEPARATOR_Y;
+        int text_x = VISIBLE_AREA_X0 + TEXT_MARGIN_HORIZONTAL;
+        int text_w = VISIBLE_AREA_WIDTH - LIST_SCROLLBAR_WIDTH - (TEXT_MARGIN_HORIZONTAL * 2);
+        if (card_preview_active()) {
+            ui_theme_list_rect(&list_x0, &list_y0, &list_x1, &list_y1);
+            text_x = list_x0 + TEXT_MARGIN_HORIZONTAL;
+            text_w = (list_x1 - list_x0) - LIST_SCROLLBAR_WIDTH - (TEXT_MARGIN_HORIZONTAL * 2);
+        } else {
+            ui_components_list_scrollbar_draw(selected_item, item_count, BOOKKEEPING_VISIBLE_ENTRIES);
         }
 
-        if (path_has_value(item_list[index].primary_path)) {
-            primary_name = path_last_get(item_list[index].primary_path);
-            if (primary_name == NULL) {
-                primary_name = "";
+        if ((selected_item >= starting_position) &&
+            (selected_item < (starting_position + visible_entries))) {
+            highlight_y = list_y0 + TEXT_OFFSET_VERTICAL +
+                          ((selected_item - starting_position) * BOOKKEEPING_ENTRY_HEIGHT);
+
+            ui_components_box_draw(
+                list_x0,
+                highlight_y,
+                list_x1 - (card_preview_active() ? 0 : LIST_SCROLLBAR_WIDTH),
+                highlight_y + (BOOKKEEPING_ENTRY_HEIGHT + 1),
+                FILE_LIST_HIGHLIGHT_COLOR
+            );
+            if (card_preview_active()) {
+                ui_components_box_draw(list_x0, highlight_y, list_x0 + 4, highlight_y + BOOKKEEPING_ENTRY_HEIGHT + 1, ui_theme()->border);
             }
         }
 
-        append_list_text(
-            buffer,
-            sizeof(buffer),
-            "%d  : %.*s\n",
-            index + 1,
-            BOOKKEEPING_ROW_TEXT_MAX,
-            primary_name
-        );
+        buffer[0] = 0;
 
-        if (path_has_value(item_list[index].secondary_path)) {
-            secondary_name = path_last_get(item_list[index].secondary_path);
-            if (secondary_name == NULL) {
-                secondary_name = "";
+        for (int i = 0; i < visible_entries; i++) {
+            int index = starting_position + i;
+            const char *primary_name = "";
+            const char *secondary_name = "";
+
+            if ((index < 0) || (index >= item_max) || (item_list == NULL)) {
+                break;
             }
+
+            if (path_has_value(item_list[index].primary_path)) {
+                primary_name = path_last_get(item_list[index].primary_path);
+                if (primary_name == NULL) {
+                    primary_name = "";
+                }
+            }
+
             append_list_text(
                 buffer,
                 sizeof(buffer),
-                "     %.*s\n",
+                "%d  : %.*s\n",
+                index + 1,
                 BOOKKEEPING_ROW_TEXT_MAX,
-                secondary_name
+                primary_name
             );
-        } else {
-            append_list_text(buffer, sizeof(buffer), "\n");
-        }
-    }
 
-    nbytes = (int) strnlen(buffer, sizeof(buffer));
-    rdpq_text_printn(
-        &(rdpq_textparms_t) {
-            .width = VISIBLE_AREA_WIDTH - LIST_SCROLLBAR_WIDTH - (TEXT_MARGIN_HORIZONTAL * 2),
-            .height = LAYOUT_ACTIONS_SEPARATOR_Y - OVERSCAN_HEIGHT - (TEXT_MARGIN_VERTICAL * 2),
-            .align = ALIGN_LEFT,
-            .valign = VALIGN_TOP,
-            .wrap = WRAP_ELLIPSES,
-            .line_spacing = TEXT_OFFSET_VERTICAL,
-        },
-        FNT_DEFAULT,
-        VISIBLE_AREA_X0 + TEXT_MARGIN_HORIZONTAL,
-        VISIBLE_AREA_Y0 + ui_theme_header_height() + TEXT_MARGIN_VERTICAL + TAB_HEIGHT +  TEXT_OFFSET_VERTICAL,
-        buffer,
-        nbytes
-    );           
+            if (path_has_value(item_list[index].secondary_path)) {
+                secondary_name = path_last_get(item_list[index].secondary_path);
+                if (secondary_name == NULL) {
+                    secondary_name = "";
+                }
+                append_list_text(
+                    buffer,
+                    sizeof(buffer),
+                    "     %.*s\n",
+                    BOOKKEEPING_ROW_TEXT_MAX,
+                    secondary_name
+                );
+            } else {
+                append_list_text(buffer, sizeof(buffer), "\n");
+            }
+        }
+
+        nbytes = (int) strnlen(buffer, sizeof(buffer));
+        rdpq_set_scissor(list_x0, list_y0, list_x1, list_y1);
+        rdpq_text_printn(
+            &(rdpq_textparms_t) {
+                .width = text_w,
+                .height = list_y1 - list_y0 - (TEXT_MARGIN_VERTICAL * 2),
+                .align = ALIGN_LEFT,
+                .valign = VALIGN_TOP,
+                .wrap = WRAP_ELLIPSES,
+                .line_spacing = TEXT_OFFSET_VERTICAL,
+            },
+            FNT_DEFAULT,
+            text_x,
+            list_y0 + TEXT_OFFSET_VERTICAL,
+            buffer,
+            nbytes
+        );
+        rdpq_set_scissor(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    }
 }
 
 static void draw(menu_t *menu, surface_t *display) {
     rdpq_attach(display, NULL);
 
     ui_components_background_draw();
+
+    ui_theme_set_header_label("COLLECTION");
+    ui_theme_set_browser_split(card_preview_active());
 
     if(tab_context == BOOKKEEPING_TAB_CONTEXT_FAVORITE) {
         ui_components_tabs_common_draw(2);
@@ -337,6 +362,18 @@ static void draw(menu_t *menu, surface_t *display) {
     ui_components_layout_draw_tabbed();
 
     draw_list(menu, display);
+
+    if (card_preview_active() && (selected_item >= 0) && item_list && (selected_item < item_max) &&
+        path_has_value(item_list[selected_item].primary_path)) {
+        card_preview_item_t item = {
+            .name = path_last_get(item_list[selected_item].primary_path),
+            .type = ENTRY_TYPE_ROM,
+            .rom_path = path_get(item_list[selected_item].primary_path),
+            .favorite = (tab_context == BOOKKEEPING_TAB_CONTEXT_FAVORITE),
+        };
+        card_preview_draw(menu, &item);
+    }
+    ui_theme_set_browser_split(false);
 
     if(selected_item != -1) {
         ui_components_actions_bar_text_draw(
@@ -356,15 +393,29 @@ static void draw(menu_t *menu, surface_t *display) {
         }
     }
 
-    ui_components_actions_bar_text_draw(
-        STL_DEFAULT,
-        ALIGN_CENTER, VALIGN_TOP,
-        "▼/▲ Scroll | ◀ Tabs ▶\n"
-        "%s",
-        ctime(&menu->current_time)
-    );    
+    if (ui_theme()->card_frame) {
+        char clock[32] = "";
+        if (menu->current_time >= 0) {
+            snprintf(clock, sizeof(clock), "%s", ctime(&menu->current_time));
+            clock[strcspn(clock, "\n")] = '\0';
+        }
+        ui_theme_footer_set(
+            (tab_context == BOOKKEEPING_TAB_CONTEXT_FAVORITE)
+                ? "A Load|B Back|C Fast scroll|Tabs|R Remove"
+                : "A Load|B Back|C Fast scroll|Tabs",
+            clock
+        );
+    } else {
+        ui_components_actions_bar_text_draw(
+            STL_DEFAULT,
+            ALIGN_CENTER, VALIGN_TOP,
+            "▼/▲ Scroll | ◀ Tabs ▶\n"
+            "%s",
+            ctime(&menu->current_time)
+        );
+    }    
 
-    rdpq_detach_show();   
+    ui_components_show();   
 }
 
 void view_favorite_init (menu_t *menu) {

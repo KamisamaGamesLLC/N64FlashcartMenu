@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <string.h>
-#include <libdragon.h>
+#include <rdk.h>
 
 #include "../sound.h"
 #include "../tpak_save.h"
@@ -166,7 +166,7 @@ static void draw(menu_t *menu, surface_t *display) {
         );
     }
 
-    rdpq_detach_show();
+    ui_components_show();
 }
 
 void view_tpak_manager_init(menu_t *menu) {
