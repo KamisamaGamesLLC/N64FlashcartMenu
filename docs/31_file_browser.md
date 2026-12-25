@@ -12,6 +12,7 @@ The File Browser allows you to navigate and manage files on your N64 flashcart. 
 - **Load files**: Load files from the file system.
 - **Extract files**: Extract files from ZIP archives.
 - **Switching tabs**: Switch between the file browser, favorites and history tabs.
+- **Favorites and history**: Favorites holds up to 64 entries and Recently Played holds up to 32. Both lists scroll.
 - **Hide (system) files and folders**: Hides specific files/folders from view. See [menu settings documentation](./32_menu_settings.md#show-hidden-files).
 
 ### Usage Instructions
@@ -32,6 +33,7 @@ The File Browser allows you to navigate and manage files on your N64 flashcart. 
 
 4. **Switching tabs**:
    - Press the `C-Right` and `C-Left` Buttons to switch between the file browser, favorites and history tabs.
+   - On the Favorites and History tabs, use `Up`/`Down` to move through the list and `C-Up`/`C-Down` to scroll faster. Press `A` to load the selected game. On Favorites, press `R` to remove the selected entry.
 
 5. **Extract files**:
    - Press the `A` Button on a ZIP file to open the archive.
