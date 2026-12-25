@@ -5,7 +5,7 @@
  */
 
 #include <string.h>
-#include <libdragon.h>
+#include <rdk.h>
 #include <libcart/cart.h>
 #include <miniz.h>
 #include "boot/boot.h"
