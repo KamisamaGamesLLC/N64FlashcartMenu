@@ -44,6 +44,7 @@ void ui_theme_init(void);
 void ui_theme_set(ui_theme_id_t id);
 ui_theme_id_t ui_theme_get(void);
 const ui_theme_t *ui_theme(void);
+sprite_t *ui_theme_emblem(void);
 const char *ui_theme_name(ui_theme_id_t id);
 int ui_theme_header_height(void);
 void ui_theme_draw_background(void);

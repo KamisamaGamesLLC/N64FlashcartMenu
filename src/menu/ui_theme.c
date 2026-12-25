@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 
 #include "ui_theme.h"
@@ -106,13 +107,28 @@ static void unload_sprites(void) {
     }
 }
 
+static bool rom_asset_available(const char *path) {
+    FILE *file;
+
+    if (path == NULL) {
+        return false;
+    }
+    file = fopen(path, "rb");
+    if (file == NULL) {
+        debugf("[Theme] Missing asset %s\n", path);
+        return false;
+    }
+    fclose(file);
+    return true;
+}
+
 static void load_sprites(void) {
     const ui_theme_t *theme = ui_theme();
     unload_sprites();
-    if (theme->emblem_path) {
+    if (rom_asset_available(theme->emblem_path)) {
         emblem = sprite_load(theme->emblem_path);
     }
-    if (theme->lockup_path) {
+    if (rom_asset_available(theme->lockup_path)) {
         lockup = sprite_load(theme->lockup_path);
     }
 }
@@ -135,6 +151,10 @@ ui_theme_id_t ui_theme_get(void) {
 
 const ui_theme_t *ui_theme(void) {
     return &themes[current_theme];
+}
+
+sprite_t *ui_theme_emblem(void) {
+    return emblem;
 }
 
 const char *ui_theme_name(ui_theme_id_t id) {

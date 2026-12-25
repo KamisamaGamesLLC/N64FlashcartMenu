@@ -1217,6 +1217,19 @@ static void load (menu_t *menu) {
     cart_load_err_t err;
     bool shadow_cpak_prepared = false;
 
+    /* Capture panel art before the flashcart replaces the menu ROM.
+       After the game ROM is written to cart SDRAM, rom:/ lookups fail. */
+    cart_load_prepare_panel(menu);
+    if (menu->boot_params && menu->boot_params->panel_enabled) {
+        if (boxart && boxart->image && !boxart->loading) {
+            panel_art_capture_surface(boxart->image);
+        } else {
+            panel_art_capture_emblem();
+        }
+    } else {
+        panel_art_clear();
+    }
+
     if (!launch_without_shadow_cpak &&
         menu->settings.shadow_cpak_enabled &&
         menu->load.rom_info.features.controller_pak) {
@@ -1336,18 +1349,6 @@ static void load (menu_t *menu) {
 
     menu->boot_params->clear_rdram = menu->load.rom_info.settings.clear_rdram_enabled;
     cart_load_prepare_igr(menu);
-    cart_load_prepare_panel(menu);
-
-    /* Capture art while the load screen still holds the decoded image. Boot must not touch the SD card. */
-    if (menu->boot_params->panel_enabled) {
-        if (boxart && boxart->image && !boxart->loading) {
-            panel_art_capture_surface(boxart->image);
-        } else {
-            panel_art_capture_emblem();
-        }
-    } else {
-        panel_art_clear();
-    }
 }
 
 /**

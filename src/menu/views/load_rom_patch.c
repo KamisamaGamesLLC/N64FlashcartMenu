@@ -1,6 +1,7 @@
 #include "boot/boot.h"
 #include <fatfs/ff.h>
 #include "../cart_load.h"
+#include "../panel_art.h"
 #include "../rom_patch_info.h"
 #include "../sound.h"
 #include "utils/fs.h"
@@ -797,6 +798,13 @@ static void load(menu_t *menu) {
     }
 
     sound_invalidate_rom_sources();
+    /* Capture fallback art before the flashcart replaces the menu ROM. */
+    cart_load_prepare_panel(menu);
+    if (menu->boot_params && menu->boot_params->panel_enabled) {
+        panel_art_capture_emblem();
+    } else {
+        panel_art_clear();
+    }
     cart_load_err_t cart_err = cart_load_n64_rom(menu, draw_progress);
     if (cart_err != CART_LOAD_OK) {
         discard_patched_rom_output();

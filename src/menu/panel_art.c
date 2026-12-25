@@ -47,20 +47,13 @@ void panel_art_capture_surface(surface_t *image) {
 }
 
 void panel_art_capture_emblem(void) {
-    sprite_t *emblem = NULL;
-    const ui_theme_t *theme = ui_theme();
+    sprite_t *emblem = ui_theme_emblem();
 
     panel_art_clear();
-    if ((theme == NULL) || (theme->emblem_path == NULL)) {
-        return;
-    }
-
-    emblem = sprite_load(theme->emblem_path);
     if ((emblem == NULL) || (emblem->width == 0) || (emblem->height == 0)) {
         return;
     }
 
     surface_t surface = sprite_get_pixels(emblem);
     panel_art_capture_surface(&surface);
-    sprite_free(emblem);
 }
