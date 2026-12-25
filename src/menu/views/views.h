@@ -205,6 +205,18 @@ void view_controller_pak_note_dump_info_init(menu_t *menu);
 void view_controller_pak_note_dump_info_display(menu_t *menu, surface_t *display);
 
 /**
+ * @brief Initialize the Transfer Pak manager view.
+ * @param menu Pointer to the menu structure.
+ */
+void view_tpak_manager_init(menu_t *menu);
+/**
+ * @brief Display the Transfer Pak manager view.
+ * @param menu Pointer to the menu structure.
+ * @param display Pointer to the display surface.
+ */
+void view_tpak_manager_display(menu_t *menu, surface_t *display);
+
+/**
  * @brief Initialize the flashcart info view.
  *
  * @param menu Pointer to the menu structure.

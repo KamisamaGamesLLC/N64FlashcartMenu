@@ -7,6 +7,7 @@
 - [Datel Cheats (Gameshark, Action Replay, etc.)](./13_datel_cheats.md)
 - [ROM Patches (Hacks, Fan Translations, etc.)](./14_rom_patches.md)
 - [Controller PAKs](./15_controller_paks.md)
+- [Transfer Pak manager](./20_transfer_pak.md)
 - [Background Images](./16_background_images.md)
 - [64DD](./17_64dd.md)
 - [Emulators](./18_emulators.md)

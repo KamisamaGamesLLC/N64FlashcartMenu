@@ -11,6 +11,7 @@ Files are made available:
 - **New Features**
 	- Raise Favorites to 64 entries and Recently Played to 32, with scrolling lists. Existing 8-entry `history.ini` files still load.
 	- Raise the per-game cheat list limit to 512 codes and scroll the Datel Code Editor. Existing cheat files still load.
+	- Add a Transfer Pak manager to detect a Game Boy cartridge and back up or restore its save.
 
 - **Bug Fixes**
 	- None.
