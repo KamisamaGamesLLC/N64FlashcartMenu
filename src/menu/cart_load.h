@@ -126,4 +126,12 @@ cart_load_err_t cart_load_64dd_ipl_and_disks(menu_t *menu, flashcart_progress_ca
  */
 cart_load_err_t cart_load_emulator(menu_t *menu, cart_load_emu_type_t emu_type, flashcart_progress_callback_t progress);
 
+/**
+ * @brief Enable in-game reset for the upcoming boot when the setting and hardware allow it.
+ *
+ * IGR is SummerCart64-only and needs an Expansion Pak. When enabled, the next
+ * reboot is forced back to the menu.
+ */
+void cart_load_prepare_igr(menu_t *menu);
+
 #endif /* CART_LOAD_H__ */

@@ -7,6 +7,8 @@
 #include <rdk.h>
 #include "boot_io.h"
 #include "cheats.h"
+#include "igr.h"
+#include "hook_survive.h"
 #include "vr4300_asm.h"
 
 #define HIT_INVALIDATE_I ((4 << 2) | 0)
@@ -206,8 +208,8 @@ static void cheats_update_cache (volatile void *start, volatile void *end) {
  * @param cheat_list Pointer to the cheat list.
  * @return true if successful, false otherwise.
  */
-bool cheats_install (cic_type_t cic_type, uint32_t *cheat_list) {
-    if (!cheat_list) {
+bool cheats_install (cic_type_t cic_type, uint32_t *cheat_list, bool igr_enabled, bool debug_enabled) {
+    if (!cheat_list && !igr_enabled) {
         return false;
     }
 
@@ -221,7 +223,11 @@ bool cheats_install (cic_type_t cic_type, uint32_t *cheat_list) {
         return false;
     }
 
-    io32_t *final_engine_address = cheats_get_engine_address(cheat_list);
+    io32_t *final_engine_address = cheat_list ? cheats_get_engine_address(cheat_list) : (io32_t *)(DEFAULT_ENGINE_ADDRESS);
+
+    if (igr_enabled) {
+        hook_survive_install((uint32_t) final_engine_address, debug_enabled);
+    }
 
     // Original watch exception handler code written by Jay Oster 'Parasyte'
     // https://github.com/parasyte/alt64/blob/master/utils.c#L1024-L1054
@@ -273,6 +279,7 @@ bool cheats_install (cic_type_t cic_type, uint32_t *cheat_list) {
     int processed_cheats = 0;
     io32_t *engine_limit = (io32_t *)(ENGINE_TEMPORARY_ADDRESS + 0xC000);
 
+    if (cheat_list) {
     while (cheats_get_next(&cheat_list, &cheat)) {
         if ((++processed_cheats > 512) || (engine_p >= engine_limit) || (patcher_p >= (io32_t *)(PATCHER_ADDRESS + 0xF000))) {
             break;
@@ -366,8 +373,13 @@ bool cheats_install (cic_type_t cic_type, uint32_t *cheat_list) {
             }
         }
     }
+    }
 
-    *engine_p++ = I_J(RELOCATED_EXCEPTION_HANDLER_ADDRESS);
+    if (igr_enabled) {
+        igr_append_payload(&engine_p);
+    }
+
+    *engine_p++ = I_J(igr_enabled ? hook_runtime_entry() : RELOCATED_EXCEPTION_HANDLER_ADDRESS);
     *engine_p++ = I_NOP();
 
     uint32_t j_engine_from_handler = I_J((uint32_t)(final_engine_address));
@@ -417,6 +429,12 @@ bool cheats_install (cic_type_t cic_type, uint32_t *cheat_list) {
     *patcher_p++ = I_ORI(REG_K1, REG_ZERO, EXCEPTION_HANDLER_ADDRESS | WATCHLO_W);
     *patcher_p++ = I_MTC0(REG_K1, C0_REG_WATCH_LO);
     *patcher_p++ = I_MTC0(REG_ZERO, C0_REG_WATCH_HI);
+
+    if (igr_enabled) {
+        /* Redirect the game's exception-vector install before it can overwrite the hook. */
+        *patcher_p++ = 0x0C000000u | ((hook_survive_entry() >> 2) & 0x03FFFFFFu);
+        *patcher_p++ = I_NOP();
+    }
 
     // Jump back to the game code
     *patcher_p++ = I_JR(REG_T1);

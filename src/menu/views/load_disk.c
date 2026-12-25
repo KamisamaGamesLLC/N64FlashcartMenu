@@ -294,6 +294,7 @@ static void load (menu_t *menu) {
         menu->boot_params->cheat_list = NULL;
         menu->boot_params->clear_rdram = false;
     }
+    cart_load_prepare_igr(menu);
 }
 
 static void deinit (void) {

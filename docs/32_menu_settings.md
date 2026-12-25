@@ -76,6 +76,12 @@ The menu has default sound effects to improve the user experience. See the [soun
 
 Background Music turns menu music on or off and is OFF by default. Background Music Track selects between Flying Dreams, Warm Waves, Blue Horizon, and White Stones; Flying Dreams is selected by default.
 
+### In-Game Reset
+
+Lets a running game reboot back to the menu when L+R+Z+A+B+Start are held. This setting is OFF by default. It requires a SummerCart64 and an Expansion Pak. If the setting is On but those requirements are not met, the launch screen says so instead of skipping the feature silently.
+
+In-Game Debug writes `sd:/menu/ingame_debug.txt` before boot. If the hook is running, a small red marker appears on the game picture.
+
 ### Fast ROM reboots
 
 Certain flashcarts support the ability to use the N64 `RESET` button for re-loading the last game, rather than returning to the menu. When enabled (and if supported by your flashcart), the power switch must be toggled to return to the menu.

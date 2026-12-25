@@ -6,12 +6,15 @@
 
 #include <string.h>
 #include <rdk.h>
+#include <libcart/cart.h>
 #include <miniz.h>
+#include "boot/boot.h"
 #include "cart_load.h"
 #include "ini_parser.h"
 #include "path.h"
 #include "utils/fs.h"
 #include "utils/utils.h"
+#include "ingame_debug.h"
 
 #ifndef DDIPL_LOCATION
 #define DDIPL_LOCATION          "/menu/64ddipl"
@@ -422,4 +425,29 @@ cart_load_err_t cart_load_emulator (menu_t *menu, cart_load_emu_type_t emu_type,
     path_free(path);
 
     return CART_LOAD_OK;
+}
+
+void cart_load_prepare_igr(menu_t *menu) {
+    bool enable = false;
+
+    if ((menu == NULL) || (menu->boot_params == NULL)) {
+        return;
+    }
+
+    enable = menu->settings.igr_enabled &&
+             (cart_type == CART_SC) &&
+             expansion_pak_present();
+    menu->boot_params->igr_enabled = enable;
+    menu->boot_params->igr_debug = enable && menu->settings.igr_debug_enabled;
+
+    if (enable) {
+        flashcart_set_next_boot_mode(FLASHCART_REBOOT_MODE_MENU);
+    }
+
+    ingame_debug_write(
+        menu,
+        "in-game reset",
+        enable,
+        enable ? NULL : ingame_feature_block_reason(menu, menu->settings.igr_enabled)
+    );
 }
