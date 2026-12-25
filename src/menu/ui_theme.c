@@ -8,6 +8,8 @@
 static ui_theme_id_t current_theme = UI_THEME_KAMISAMA_CARD;
 static sprite_t *emblem = NULL;
 static sprite_t *lockup = NULL;
+static bool browser_split = false;
+static const char *header_label = "COLLECTION";
 
 static const ui_theme_t themes[UI_THEME_COUNT] = {
     [UI_THEME_ORIGINAL] = {
@@ -228,12 +230,37 @@ void ui_theme_draw_art_frame(int x, int y, int width, int height) {
     rdpq_mode_pop();
 }
 
+void ui_theme_set_browser_split(bool enabled) {
+    browser_split = enabled;
+}
+
+void ui_theme_set_header_label(const char *label) {
+    header_label = (label && label[0]) ? label : "COLLECTION";
+}
+
 void ui_theme_list_rect(int *x0, int *y0, int *x1, int *y1) {
     int header = ui_theme_header_height();
+    int full_x1 = VISIBLE_AREA_X1 - 6;
     *x0 = VISIBLE_AREA_X0 + 6;
     *y0 = VISIBLE_AREA_Y0 + header + TAB_HEIGHT + 6;
-    *x1 = VISIBLE_AREA_X1 - 6;
+    *x1 = full_x1;
     *y1 = LAYOUT_ACTIONS_SEPARATOR_Y - 4;
+    if (browser_split && ui_theme()->card_frame) {
+        int width = full_x1 - *x0;
+        *x1 = *x0 + ((width * 60) / 100);
+    }
+}
+
+void ui_theme_preview_rect(int *x0, int *y0, int *x1, int *y1) {
+    int list_x0, list_y0, list_x1, list_y1;
+    bool previous = browser_split;
+    browser_split = true;
+    ui_theme_list_rect(&list_x0, &list_y0, &list_x1, &list_y1);
+    browser_split = previous;
+    *x0 = list_x1 + 8;
+    *y0 = list_y0;
+    *x1 = VISIBLE_AREA_X1 - 6;
+    *y1 = list_y1;
 }
 
 int ui_theme_list_visible_rows(void) {
@@ -265,6 +292,16 @@ void ui_theme_draw_list_panel(void) {
     rdpq_mode_blender(RDPQ_BLENDER_MULTIPLY);
     rdpq_fill_rectangle(x0, y0, x1, y1);
     rdpq_mode_pop();
+
+    if (browser_split) {
+        rdpq_mode_push();
+        rdpq_set_mode_fill(theme->border);
+        rdpq_fill_rectangle(x0, y0, x1, y0 + 2);
+        rdpq_fill_rectangle(x0, y1 - 2, x1, y1);
+        rdpq_fill_rectangle(x0, y0, x0 + 2, y1);
+        rdpq_fill_rectangle(x1 - 2, y0, x1, y1);
+        rdpq_mode_pop();
+    }
 }
 
 void ui_theme_draw_header(void) {
@@ -295,17 +332,25 @@ void ui_theme_draw_header(void) {
     }
 
     if (emblem) {
+        float scale = 1.0f;
+        int emblem_y = VISIBLE_AREA_Y0 + 2;
+        if (theme->header_height > 4 && emblem->height > (theme->header_height - 4)) {
+            scale = (float) (theme->header_height - 6) / (float) emblem->height;
+        }
         rdpq_mode_push();
         rdpq_set_mode_standard();
         rdpq_mode_alphacompare(1);
-        rdpq_sprite_blit(emblem, VISIBLE_AREA_X0 + 4, VISIBLE_AREA_Y0 + 2, NULL);
+        rdpq_sprite_blit(emblem, VISIBLE_AREA_X0 + 6, emblem_y, &(rdpq_blitparms_t) {
+            .scale_x = scale,
+            .scale_y = scale,
+        });
         rdpq_mode_pop();
     }
 
     rdpq_text_print(
         &(rdpq_textparms_t) { .style_id = STL_DEFAULT, .align = ALIGN_LEFT, .valign = VALIGN_CENTER, .width = 280, .height = theme->header_height },
         FNT_DEFAULT,
-        VISIBLE_AREA_X0 + 56,
+        VISIBLE_AREA_X0 + 40,
         VISIBLE_AREA_Y0,
         "Kamisama Games"
     );
@@ -320,7 +365,7 @@ void ui_theme_draw_header(void) {
             rdpq_text_get_font(FNT_HEADING) ? FNT_HEADING : FNT_DEFAULT,
             VISIBLE_AREA_X1 - 188,
             VISIBLE_AREA_Y0,
-            "COLLECTION"
+            header_label
         );
     }
 }

@@ -5,7 +5,10 @@ This tool looks at your N64 game files and downloads box art and screenshots int
 The menu looks for:
 
 - `menu/metadata/<letter>/<letter>/<letter>/<letter>/boxart_front.png`
+- `menu/metadata/<letter>/<letter>/<letter>/<letter>/boxart_front.sprite`
 - `menu/metadata/<letter>/<letter>/<letter>/<letter>/screenshot.png`
+
+The menu prefers `boxart_front.sprite` when it is present, because that file loads faster than the PNG. The PNG stays as a fallback.
 
 Homebrew games and hacks go in `menu/metadata/homebrew/`. This menu finds homebrew art by the title stored inside the ROM. The tool also writes a folder named after the ROM file, so either name can be used later.
 
@@ -47,4 +50,20 @@ If a cover is missing from the libretro thumbnail set, you can add your own Scre
 python3 boxart_scraper.py --roms /path/to/roms --sd /path/to/sd --screenscraper-user YOURNAME --screenscraper-password YOURPASSWORD
 ```
 
-The tool skips a game when both `boxart_front.png` and `screenshot.png` are already there.
+The tool skips a game when both `boxart_front.png` and `screenshot.png` are already there. If the PNG is present and the sprite is missing, it writes the sprite from the existing PNG.
+
+## Convert an existing art pack
+
+If you already have covers, such as the Glazed-Watermelon pack, convert them in place:
+
+```bash
+python3 boxart_scraper.py --convert-metadata /path/to/sd/menu/metadata
+```
+
+On Windows:
+
+```bat
+python boxart_scraper.py --convert-metadata E:\menu\metadata
+```
+
+This writes `boxart_front.sprite` next to each `boxart_front.png`. It does not download anything and does not delete the PNG files.

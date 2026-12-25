@@ -12,6 +12,7 @@ import io
 import json
 import os
 import re
+import struct
 import sys
 import urllib.parse
 import urllib.request
@@ -171,14 +172,67 @@ def save_png(image: Image.Image, path: Path, dry_run: bool) -> None:
     image.save(path, "PNG")
 
 
+def write_sprite(image: Image.Image, path: Path) -> None:
+    """Write an uncompressed libdragon RGBA16 sprite the menu can load directly."""
+    image = image.convert("RGBA")
+    width, height = image.size
+    pixels = bytearray()
+    for y in range(height):
+        for x in range(width):
+            red, green, blue, alpha = image.getpixel((x, y))
+            packed = ((red >> 3) << 11) | ((green >> 3) << 6) | ((blue >> 3) << 1) | (1 if alpha >= 128 else 0)
+            pixels += struct.pack(">H", packed)
+    while len(pixels) % 8:
+        pixels.append(0)
+    # Uncompressed libdragon sprite: RGBA16, extended header version 6.
+    header = struct.pack(">HHBBBB", width, height, 0, 0x82, 1, 1)
+    ext = bytearray(128)
+    struct.pack_into(">HH", ext, 0, 128, 6)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(header + pixels + ext)
+
+
+def convert_png_to_sprite(png_path: Path) -> bool:
+    sprite_path = png_path.with_suffix(".sprite")
+    if sprite_path.exists() and sprite_path.stat().st_mtime >= png_path.stat().st_mtime:
+        return False
+    write_sprite(Image.open(png_path), sprite_path)
+    return True
+
+
+def convert_metadata_tree(root: Path) -> tuple[int, int]:
+    wrote = 0
+    skipped = 0
+    for png_path in sorted(root.rglob("boxart_front.png")):
+        if convert_png_to_sprite(png_path):
+            wrote += 1
+        else:
+            skipped += 1
+    return wrote, skipped
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Download N64 box art and screenshots for the flashcart menu.")
-    parser.add_argument("--roms", required=True, help="Folder of N64 ROM files")
-    parser.add_argument("--sd", required=True, help="SD card root, the folder that contains the menu folder")
+    parser.add_argument("--roms", default="", help="Folder of N64 ROM files")
+    parser.add_argument("--sd", default="", help="SD card root, the folder that contains the menu folder")
     parser.add_argument("--dry-run", action="store_true", help="Show what would happen without writing files")
     parser.add_argument("--screenscraper-user", default="", help="Optional ScreenScraper username")
     parser.add_argument("--screenscraper-password", default="", help="Optional ScreenScraper password")
+    parser.add_argument("--convert-metadata", default="", help="Convert existing boxart_front.png files under this folder into boxart_front.sprite")
     args = parser.parse_args()
+
+    if args.convert_metadata:
+        root = Path(args.convert_metadata)
+        if args.dry_run:
+            count = len(list(root.rglob("boxart_front.png")))
+            print(f"Would convert {count} boxart_front.png files under {root}")
+            return 0
+        wrote, skipped = convert_metadata_tree(root)
+        print(f"Converted {wrote} covers, skipped {skipped} already up to date")
+        return 0
+
+    if not args.roms or not args.sd:
+        parser.error("--roms and --sd are required unless --convert-metadata is used")
 
     rom_dir = Path(args.roms)
     sd_root = Path(args.sd)
@@ -198,9 +252,12 @@ def main() -> int:
 
         folder = metadata_dir(sd_root, code, title, rom.name)
         box_path = folder / "boxart_front.png"
+        sprite_path = folder / "boxart_front.sprite"
         shot_path = folder / "screenshot.png"
         need_box = not box_path.exists()
         need_shot = not shot_path.exists()
+        if not need_box and not sprite_path.exists() and not args.dry_run:
+            convert_png_to_sprite(box_path)
         if not need_box and not need_shot:
             skipped.append(rom.name)
             continue
@@ -216,13 +273,17 @@ def main() -> int:
         if need_box and box_name:
             if not args.dry_run:
                 image = Image.open(io.BytesIO(fetch_bytes(LIBRETRO_RAW + "Named_Boxarts/" + urllib.parse.quote(box_name))))
-                save_png(letterbox(image, target_size(region)), box_path, False)
+                boxed = letterbox(image, target_size(region))
+                save_png(boxed, box_path, False)
+                write_sprite(boxed, sprite_path)
             wrote = True
         elif need_box and args.screenscraper_user and args.screenscraper_password:
             data = screenscraper_media(title or rom.stem, args.screenscraper_user, args.screenscraper_password, "box")
             if data:
                 if not args.dry_run:
-                    save_png(letterbox(Image.open(io.BytesIO(data)), target_size(region)), box_path, False)
+                    boxed = letterbox(Image.open(io.BytesIO(data)), target_size(region))
+                    save_png(boxed, box_path, False)
+                    write_sprite(boxed, sprite_path)
                 wrote = True
 
         if need_shot and snap_name:

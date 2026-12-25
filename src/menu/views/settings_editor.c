@@ -129,11 +129,6 @@ static void set_igr_enabled_type(menu_t *menu, void *arg) {
     settings_save(&menu->settings);
 }
 
-static void set_browser_grid_type(menu_t *menu, void *arg) {
-    menu->settings.browser_grid = (bool)(uintptr_t)(arg);
-    settings_save(&menu->settings);
-}
-
 static void set_browser_screenshot_background_type(menu_t *menu, void *arg) {
     menu->settings.browser_screenshot_background = (bool)(uintptr_t)(arg);
     settings_save(&menu->settings);
@@ -535,18 +530,6 @@ static component_context_menu_t set_background_mode_context_menu = {
     COMPONENT_CONTEXT_MENU_LIST_END,
 }};
 
-static int get_browser_grid_current_selection(menu_t *menu) {
-    return menu->settings.browser_grid ? 0 : 1;
-}
-
-static component_context_menu_t set_browser_grid_context_menu = {
-    .get_default_selection = get_browser_grid_current_selection,
-    .list = {
-        {.text = "Grid", .action = set_browser_grid_type, .arg = (void *)(uintptr_t)(true) },
-        {.text = "List", .action = set_browser_grid_type, .arg = (void *)(uintptr_t)(false) },
-    COMPONENT_CONTEXT_MENU_LIST_END,
-}};
-
 static int get_browser_screenshot_background_current_selection(menu_t *menu) {
     return menu->settings.browser_screenshot_background ? 0 : 1;
 }
@@ -588,8 +571,6 @@ static const settings_row_t browser_settings[] = {
       "Show flashcart save files in the file browser." },
     { "Show Cheat Files", &set_show_cheat_files_type_context_menu, NULL, NULL,
       "Show supported cheat files in the file browser." },
-    { "Browser View", &set_browser_grid_context_menu, NULL, NULL,
-      "Grid shows box-art cards in the Card theme. List keeps the scrolling file list." },
 };
 
 static const settings_row_t audio_settings[] = {
@@ -816,6 +797,8 @@ static void draw (menu_t *menu, surface_t *d) {
     rdpq_attach(d, NULL);
 
     ui_components_background_draw();
+    ui_theme_set_browser_split(false);
+    ui_theme_set_header_label("SETTINGS");
     const settings_tab_t *tab = &settings_tabs[selected_settings_tab];
     populate_settings_list(menu, tab);
 

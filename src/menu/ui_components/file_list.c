@@ -11,6 +11,7 @@
 
 #include "../ui_components.h"
 #include "../fonts.h"
+#include "../ui_theme.h"
 #include "constants.h"
 
 /**
@@ -138,7 +139,7 @@ void ui_components_file_list_draw(
     int header_height = column_header ? TAB_HEIGHT : 0;
     int list_x0, list_y0, list_x1, list_y1;
     ui_theme_list_rect(&list_x0, &list_y0, &list_x1, &list_y1);
-    int name_x = list_x0 + TEXT_MARGIN_HORIZONTAL;
+    int name_x = list_x0 + TEXT_MARGIN_HORIZONTAL + (ui_theme()->card_frame ? 12 : 0);
     int header_y = list_y0 + TEXT_OFFSET_VERTICAL;
     int name_y = header_y + header_height;
     int size_column_width = show_size ? 72 : 0;
@@ -330,6 +331,15 @@ void ui_components_file_list_draw(
             highlight_y + highlight_height,
             FILE_LIST_HIGHLIGHT_COLOR
         );
+        if (ui_theme()->card_frame) {
+            ui_components_box_draw(
+                list_x0,
+                highlight_y,
+                list_x0 + 4,
+                highlight_y + highlight_height,
+                ui_theme()->border
+            );
+        }
 
         rdpq_set_scissor(list_x0, list_y0, list_x1 - scrollbar_width, list_y1);
         rdpq_paragraph_render(
@@ -461,6 +471,19 @@ void ui_components_file_list_draw(
             rdpq_set_scissor(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
 
             rdpq_paragraph_free(layout);
+        }
+
+        if (ui_theme()->card_frame) {
+            int highlight_height = 18;
+            for (int i = 0; i < visible_entries; i++) {
+                entry_t *entry = &list[starting_position + i];
+                int row_y = name_y + (i * highlight_height);
+                if (entry->type == ENTRY_TYPE_DIR) {
+                    rdpq_set_mode_fill(ui_theme()->border);
+                    rdpq_fill_rectangle(list_x0 + 6, row_y + 6, list_x0 + 16, row_y + 14);
+                    rdpq_fill_rectangle(list_x0 + 6, row_y + 4, list_x0 + 11, row_y + 7);
+                }
+            }
         }
     }
 }

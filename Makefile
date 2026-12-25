@@ -70,7 +70,7 @@ SRCS = \
 	menu/ingame_debug.c \
 	menu/ui_theme.c \
 	menu/card_name.c \
-	menu/ui_components/card_grid.c \
+	menu/ui_components/card_preview.c \
 	menu/panel_art.c \
 	menu/game_background.c \
 	menu/id3_parser.c \

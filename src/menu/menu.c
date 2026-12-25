@@ -25,6 +25,7 @@
 #include "shadow_cpak.h"
 #include "sound.h"
 #include "ui_theme.h"
+#include "ui_components/card_preview.h"
 #include "usb_comm.h"
 #include "utils/fs.h"
 #include "views/views.h"
@@ -164,6 +165,7 @@ static void menu_deinit (menu_t *menu) {
     
     ui_components_background_free();
     ui_components_file_list_free();
+    card_preview_free();
     rspq_wait();  // Execute deferred callbacks (e.g., display list freeing) before closing RSPQ
 
     hdmi_send_game_id(menu->boot_params);

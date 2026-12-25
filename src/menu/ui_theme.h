@@ -54,6 +54,9 @@ void ui_theme_draw_splash(void);
 void ui_theme_draw_art_frame(int x, int y, int width, int height);
 void ui_theme_draw_list_panel(void);
 void ui_theme_list_rect(int *x0, int *y0, int *x1, int *y1);
+void ui_theme_preview_rect(int *x0, int *y0, int *x1, int *y1);
+void ui_theme_set_browser_split(bool enabled);
+void ui_theme_set_header_label(const char *label);
 int ui_theme_list_visible_rows(void);
 
 #endif

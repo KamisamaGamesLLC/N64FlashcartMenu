@@ -1,6 +1,6 @@
 # ModRetro M64 combined test checklist
 
-Use `sc64menu.n64` from the `m64-combined-preview-9` prerelease. This build is upstream V0.4.0 plus the fork features.
+Use `sc64menu.n64` from the `m64-combined-preview-10` prerelease. This build is upstream V0.4.0 plus the fork features.
 
 ## Before you start
 
@@ -11,17 +11,20 @@ Use `sc64menu.n64` from the `m64-combined-preview-9` prerelease. This build is u
 ## Card theme
 
 - Boot the menu. The default look should be **Kamisama Card**: maroon lattice background, gold header, and the emblem with the Kamisama Games name. A previously saved SummerCart or other custom background should not appear.
-- The file browser should open as a 3 by 2 grid of cards. D-pad moves between cards. C-Left and C-Right change page. Left on the first column, or Right on the last column, still changes tabs.
-- A US or EU cover should fill its card. A Japanese portrait cover should sit centered in the same landscape card.
-- A folder should show a folder card. A ROM with no `boxart_front.png` should show the game name, wrapped, on a maroon card with a faint emblem behind the name.
-- Settings > Browser > Browser View can switch Grid and List. List keeps the scrolling file list with the gold Card styling.
-- Open a ROM with no box art. The details card should show the wrapped game name, and the info panel should sit on the right.
-- Settings > General > Theme can switch to **Kamisama** or **Original**, then back to **Kamisama Card**.
+- The file browser should open as a list on the left and one preview card on the right. D-pad up and down move the list. Left and Right still change tabs.
+- Open a folder with A. Press B to go back. The cursor should return to that folder, the same way the original list browser does.
+- A US or EU cover should appear on the preview card at native size after the cursor rests for about a quarter second. A Japanese portrait cover should use a taller card.
+- Highlight a folder. The preview card should show a gold folder and, after a short pause, the item count.
+- A ROM with no `boxart_front.png` should show the game name, wrapped, on a maroon card with the emblem sprite behind the name. The emblem must not appear as an empty box.
+- History and Favorites should use the same list and preview card.
+- Open a ROM. The details card should use a gold highlight, and the info rows should have thin divider lines.
+- Settings > General > Theme can switch to **Kamisama** or **Original**, then back to **Kamisama Card**. Original and Kamisama keep the full-width list.
 - Text should stay readable on the TV or HDMI output.
 - On the file browser, the card frame, nameplate, and tabs should line up, with the whole card inside the TV safe area.
 - The last file row must stay inside the list frame, and `[DIR]` must not sit on the right border.
 - A long selected filename must not cover the footer hints.
 - With a bright background, the list area should be dimmed enough to read the filenames.
+- Scrolling the list should stay responsive while a cover is loading.
 
 ## Game screenshots
 
@@ -43,8 +46,9 @@ Use `sc64menu.n64` from the `m64-combined-preview-9` prerelease. This build is u
 
 - Follow `tools/boxart_scraper/README.md`.
 - Start with `--dry-run`.
-- Confirm a retail game writes `boxart_front.png` and `screenshot.png` under the four game-code folders.
+- Confirm a retail game writes `boxart_front.png`, `boxart_front.sprite`, and `screenshot.png` under the four game-code folders.
 - Confirm a hack or homebrew ROM writes under `menu/metadata/homebrew/`.
+- If covers are already on the card, run `--convert-metadata` on `menu/metadata` and confirm the menu still shows the same covers, now from the sprite files.
 
 ## ROM patches
 
@@ -70,7 +74,8 @@ Use `sc64menu.n64` from the `m64-combined-preview-9` prerelease. This build is u
 ## Not verified without hardware
 
 - Card theme readability on a CRT and on M64 HDMI
-- Screenshot background load time while browsing
+- Preview-card load time while browsing, with PNG covers and with sprite covers
+- Folder enter, back, and remembered cursor position on M64
 - Scraper downloads, which need a PC and network access
 - ROM patch apply and save on M64
 - Controller Pak Shadow backup, restore, and recovery on M64

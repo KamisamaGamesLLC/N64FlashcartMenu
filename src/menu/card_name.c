@@ -130,13 +130,34 @@ void card_name_draw(int x, int y, int w, int h, const char *name) {
     rdpq_set_mode_fill(RGBA32(0x2A, 0x0E, 0x14, 0xFF));
     rdpq_fill_rectangle(x, y, x + w, y + h);
     if (emblem) {
+        float scale = 1.0f;
+        int draw_w = emblem->width;
+        int draw_h = emblem->height;
+        if ((draw_w > (w - 16)) || (draw_h > (h - 16))) {
+            float sx = (float) (w - 16) / (float) draw_w;
+            float sy = (float) (h - 16) / (float) draw_h;
+            scale = (sx < sy) ? sx : sy;
+            draw_w = (int) (emblem->width * scale);
+            draw_h = (int) (emblem->height * scale);
+        }
         rdpq_mode_push();
         rdpq_set_mode_standard();
         rdpq_mode_alphacompare(1);
         rdpq_mode_blender(RDPQ_BLENDER_MULTIPLY);
         rdpq_set_prim_color(RGBA32(0xFF, 0xFF, 0xFF, 0x50));
-        rdpq_sprite_blit(emblem, x + (w / 2) - (emblem->width / 2), y + (h / 2) - (emblem->height / 2), NULL);
+        rdpq_sprite_blit(emblem, x + (w / 2) - (draw_w / 2), y + (h / 2) - (draw_h / 2), &(rdpq_blitparms_t) {
+            .scale_x = scale,
+            .scale_y = scale,
+        });
         rdpq_mode_pop();
+    } else {
+        int cx = x + (w / 2);
+        int cy = y + (h / 2);
+        rdpq_set_mode_fill(RGBA32(0xE0, 0xB0, 0x60, 0x40));
+        rdpq_fill_rectangle(cx - 16, cy - 16, cx + 16, cy - 14);
+        rdpq_fill_rectangle(cx - 16, cy + 14, cx + 16, cy + 16);
+        rdpq_fill_rectangle(cx - 16, cy - 16, cx - 14, cy + 16);
+        rdpq_fill_rectangle(cx + 14, cy - 16, cx + 16, cy + 16);
     }
     draw_wrapped_name(x, y, w, h, name ? name : "");
 }

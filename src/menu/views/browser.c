@@ -15,7 +15,7 @@
 #include "../sound.h"
 #include "../game_background.h"
 #include "../ui_theme.h"
-#include "../ui_components/card_grid.h"
+#include "../ui_components/card_preview.h"
 #include "../bookkeeping.h"
 
 static const char *archive_extensions[] = { "zip", NULL };
@@ -576,39 +576,7 @@ static void process (menu_t *menu) {
 
     int scroll_speed = menu->actions.go_fast ? 10 : 1;
 
-    if (card_grid_active(menu) && (menu->browser.entries > 0)) {
-        int selected = menu->browser.selected;
-        if (menu->actions.go_fast && menu->actions.go_left) {
-            selected -= CARD_GRID_PAGE;
-        } else if (menu->actions.go_fast && menu->actions.go_right) {
-            selected += CARD_GRID_PAGE;
-        } else if (menu->actions.go_left && ((selected % CARD_GRID_COLUMNS) != 0)) {
-            selected -= 1;
-        } else if (menu->actions.go_right && ((selected % CARD_GRID_COLUMNS) != (CARD_GRID_COLUMNS - 1)) && ((selected + 1) < menu->browser.entries)) {
-            selected += 1;
-        } else if (menu->actions.go_left) {
-            menu->next_mode = MENU_MODE_FAVORITE;
-            sound_play_effect(SFX_CURSOR);
-        } else if (menu->actions.go_right) {
-            menu->next_mode = MENU_MODE_HISTORY;
-            sound_play_effect(SFX_CURSOR);
-        } else if (menu->actions.go_up) {
-            selected = card_grid_move(selected, menu->browser.entries, 0, -1);
-        } else if (menu->actions.go_down) {
-            selected = card_grid_move(selected, menu->browser.entries, 0, 1);
-        }
-        if (selected < 0) {
-            selected = 0;
-        }
-        if (selected >= menu->browser.entries) {
-            selected = menu->browser.entries - 1;
-        }
-        if (selected != menu->browser.selected) {
-            menu->browser.selected = selected;
-            menu->browser.entry = &menu->browser.list[selected];
-            sound_play_effect(SFX_CURSOR);
-        }
-    } else if (menu->browser.entries > 1) {
+    if (menu->browser.entries > 1) {
         if (menu->actions.go_up) {
             menu->browser.selected -= scroll_speed;
             if (menu->settings.wrap_file_list_scrolling) {
@@ -774,45 +742,40 @@ static void draw (menu_t *menu, surface_t *d) {
         ui_components_background_draw();
     }
 
+    ui_theme_set_header_label("COLLECTION");
+    ui_theme_set_browser_split(card_preview_active());
     ui_components_tabs_common_draw(0);
 
     ui_components_layout_draw_tabbed();
 
-    if (card_grid_active(menu) && (menu->browser.entries > 0)) {
-        int count = menu->browser.entries;
-        card_grid_item_t *items = calloc((size_t) count, sizeof(card_grid_item_t));
-        path_t **owned = calloc((size_t) count, sizeof(path_t *));
-        if (items && owned) {
-            for (int i = 0; i < count; i++) {
-                entry_t *entry = &menu->browser.list[i];
-                items[i].name = entry->name;
-                items[i].type = entry->type;
-                if (entry->type == ENTRY_TYPE_ROM) {
-                    owned[i] = path_clone_push(menu->browser.directory, entry->name);
-                    items[i].rom_path = path_get(owned[i]);
-                    for (int f = 0; f < FAVORITES_COUNT; f++) {
-                        if (menu->bookkeeping.favorite_items[f].primary_path &&
-                            (strcmp(path_get(menu->bookkeeping.favorite_items[f].primary_path), items[i].rom_path) == 0)) {
-                            items[i].favorite = true;
-                            break;
-                        }
+    ui_components_file_list_draw(menu->browser.list, menu->browser.entries, menu->browser.selected, ui_theme_list_visible_rows(), true, NULL, NULL);
+
+    if (card_preview_active()) {
+        card_preview_item_t item = {0};
+        path_t *owned = NULL;
+        if (menu->browser.entry) {
+            item.name = menu->browser.entry->name;
+            item.type = menu->browser.entry->type;
+            owned = path_clone_push(menu->browser.directory, menu->browser.entry->name);
+            if (menu->browser.entry->type == ENTRY_TYPE_ROM) {
+                item.rom_path = path_get(owned);
+                for (int f = 0; f < FAVORITES_COUNT; f++) {
+                    if (menu->bookkeeping.favorite_items[f].primary_path &&
+                        (strcmp(path_get(menu->bookkeeping.favorite_items[f].primary_path), item.rom_path) == 0)) {
+                        item.favorite = true;
+                        break;
                     }
                 }
+            } else if (menu->browser.entry->type == ENTRY_TYPE_DIR) {
+                item.folder_path = path_get(owned);
             }
-            card_grid_draw(menu, items, count, menu->browser.selected);
         }
+        card_preview_draw(menu, menu->browser.entry ? &item : NULL);
         if (owned) {
-            for (int i = 0; i < count; i++) {
-                if (owned[i]) {
-                    path_free(owned[i]);
-                }
-            }
-            free(owned);
+            path_free(owned);
         }
-        free(items);
-    } else {
-        ui_components_file_list_draw(menu->browser.list, menu->browser.entries, menu->browser.selected, ui_theme_list_visible_rows(), true, NULL, NULL);
     }
+    ui_theme_set_browser_split(false);
 
     const char *action = NULL;
 
