@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include "datel_codes.h"
 #include <string.h>
-#include <libdragon.h> // only included for debugf
+#include <rdk.h> // only included for debugf
 #include <sys/stat.h>
 #include "utils/utils.h"
 #include "utils/fs.h"
