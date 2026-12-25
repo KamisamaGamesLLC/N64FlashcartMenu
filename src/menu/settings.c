@@ -41,6 +41,7 @@ static settings_t init = {
     .igr_enabled = false,
     .panel_enabled = false,
     .igr_debug_enabled = true,
+    .ui_theme = 1,
 };
 
 
@@ -99,6 +100,7 @@ void settings_load (settings_t *settings) {
     settings->igr_enabled = ini_get_bool(ini, "menu", "igr_enabled", init.igr_enabled);
     settings->panel_enabled = ini_get_bool(ini, "menu", "panel_enabled", init.panel_enabled);
     settings->igr_debug_enabled = ini_get_bool(ini, "menu", "igr_debug_enabled", init.igr_debug_enabled);
+    settings->ui_theme = ini_get_int(ini, "menu", "ui_theme", init.ui_theme);
 
     ini_free(ini);
 }
@@ -138,6 +140,7 @@ void settings_save (settings_t *settings) {
     ini_set_bool(ini, "menu", "igr_enabled", settings->igr_enabled);
     ini_set_bool(ini, "menu", "panel_enabled", settings->panel_enabled);
     ini_set_bool(ini, "menu", "igr_debug_enabled", settings->igr_debug_enabled);
+    ini_set_int(ini, "menu", "ui_theme", settings->ui_theme);
     // ini_set_bool(ini, "menu_beta_flag", "rumble_enabled", settings->rumble_enabled);
 
     if (!ini_save(ini, settings_path)) {

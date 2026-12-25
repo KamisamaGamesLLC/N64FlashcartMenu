@@ -9,6 +9,8 @@
 #ifndef COMPONENTS_CONSTANTS_H__
 #define COMPONENTS_CONSTANTS_H__
 
+#include "../ui_theme.h"
+
 /**
  * @def TAB_HEIGHT
  * @brief Height of the tabs in the main menu (pixels).
@@ -240,7 +242,7 @@
  * @def LIST_SCROLLBAR_HEIGHT
  * @brief Height of the list scrollbar (pixels).
  */
-#define LIST_SCROLLBAR_HEIGHT           (LAYOUT_ACTIONS_SEPARATOR_Y - OVERSCAN_HEIGHT - TAB_HEIGHT - BORDER_THICKNESS)
+#define LIST_SCROLLBAR_HEIGHT           (LAYOUT_ACTIONS_SEPARATOR_Y - OVERSCAN_HEIGHT - ui_theme_header_height() - TAB_HEIGHT - BORDER_THICKNESS)
 /**
  * @def LIST_SCROLLBAR_X
  * @brief X coordinate of the list scrollbar.
@@ -250,18 +252,18 @@
  * @def LIST_SCROLLBAR_Y
  * @brief Y coordinate of the list scrollbar.
  */
-#define LIST_SCROLLBAR_Y                (VISIBLE_AREA_Y0 + TAB_HEIGHT + BORDER_THICKNESS)
+#define LIST_SCROLLBAR_Y                (VISIBLE_AREA_Y0 + ui_theme_header_height() + TAB_HEIGHT + BORDER_THICKNESS)
 
 /**
  * @def CONTENT_SCROLLBAR_HEIGHT
  * @brief Height of the scrollbar for views with no tab bar (pixels), e.g. the text viewer.
  */
-#define CONTENT_SCROLLBAR_HEIGHT        (LAYOUT_ACTIONS_SEPARATOR_Y - OVERSCAN_HEIGHT - BORDER_THICKNESS)
+#define CONTENT_SCROLLBAR_HEIGHT        (LAYOUT_ACTIONS_SEPARATOR_Y - OVERSCAN_HEIGHT - ui_theme_header_height() - BORDER_THICKNESS)
 /**
  * @def CONTENT_SCROLLBAR_Y
  * @brief Y coordinate of the scrollbar for views with no tab bar, e.g. the text viewer.
  */
-#define CONTENT_SCROLLBAR_Y             (VISIBLE_AREA_Y0 + BORDER_THICKNESS)
+#define CONTENT_SCROLLBAR_Y             (VISIBLE_AREA_Y0 + ui_theme_header_height() + BORDER_THICKNESS)
 
 /**
  * @def LIST_ENTRIES
@@ -288,7 +290,7 @@
  * @def BACKGROUND_EMPTY_COLOR
  * @brief Color used when no background image is present (RGBA8888).
  */
-#define BACKGROUND_EMPTY_COLOR          RGBA32(0x00, 0x00, 0x00, 0xFF)
+#define BACKGROUND_EMPTY_COLOR          (ui_theme()->background)
 /**
  * @def BACKGROUND_OVERLAY_COLOR
  * @brief Overlay color for the background (RGBA8888, semi-transparent).
@@ -299,78 +301,78 @@
  * @def BORDER_COLOR
  * @brief Color of UI borders (RGBA8888).
  */
-#define BORDER_COLOR                    RGBA32(0xFF, 0xFF, 0xFF, 0xFF)
+#define BORDER_COLOR                    (ui_theme()->border)
 
 /**
  * @def PROGRESSBAR_BG_COLOR
  * @brief Background color of the progress bar (RGBA8888).
  */
-#define PROGRESSBAR_BG_COLOR            RGBA32(0x00, 0x00, 0x00, 0xFF)
+#define PROGRESSBAR_BG_COLOR            (ui_theme()->progress_bg)
 /**
  * @def PROGRESSBAR_DONE_COLOR
  * @brief Color of the completed portion of the progress bar (RGBA8888).
  */
-#define PROGRESSBAR_DONE_COLOR          RGBA32(0x3B, 0x7C, 0xF5, 0xFF)
+#define PROGRESSBAR_DONE_COLOR          (ui_theme()->progress_fill)
 
 /**
  * @def SCROLLBAR_BG_COLOR
  * @brief Background color of the scrollbar (RGBA8888).
  */
-#define SCROLLBAR_BG_COLOR              RGBA32(0x3F, 0x3F, 0x3F, 0xFF)
+#define SCROLLBAR_BG_COLOR              (ui_theme()->scrollbar_bg)
 /**
  * @def SCROLLBAR_INACTIVE_COLOR
  * @brief Inactive color of the scrollbar (RGBA8888).
  */
-#define SCROLLBAR_INACTIVE_COLOR        RGBA32(0x5F, 0x5F, 0x5F, 0xFF)
+#define SCROLLBAR_INACTIVE_COLOR        (ui_theme()->scrollbar_inactive)
 /**
  * @def SCROLLBAR_POSITION_COLOR
  * @brief Color of the scrollbar position indicator (RGBA8888).
  */
-#define SCROLLBAR_POSITION_COLOR        RGBA32(0x7F, 0x7F, 0x7F, 0xFF)
+#define SCROLLBAR_POSITION_COLOR        (ui_theme()->scrollbar_thumb)
 
 /**
  * @def DIALOG_BG_COLOR
  * @brief Background color for dialog boxes (RGBA8888).
  */
-#define DIALOG_BG_COLOR                 RGBA32(0x00, 0x00, 0x00, 0xFF)
+#define DIALOG_BG_COLOR                 (ui_theme()->dialog)
 
 /**
  * @def BOXART_LOADING_COLOR
  * @brief Color used while boxart is loading (RGBA8888).
  */
-#define BOXART_LOADING_COLOR            RGBA32(0x00, 0x00, 0x00, 0xFF)
+#define BOXART_LOADING_COLOR            (ui_theme()->panel)
 
 /**
  * @def FILE_LIST_HIGHLIGHT_COLOR
  * @brief Highlight color for file list entries (RGBA8888).
  */
-#define FILE_LIST_HIGHLIGHT_COLOR       RGBA32(0x7F, 0x7F, 0x7F, 0xFF)
+#define FILE_LIST_HIGHLIGHT_COLOR       (ui_theme()->selection)
 
 /**
  * @def CONTEXT_MENU_HIGHLIGHT_COLOR
  * @brief Highlight color for context menu entries (RGBA8888).
  */
-#define CONTEXT_MENU_HIGHLIGHT_COLOR    RGBA32(0x7F, 0x7F, 0x7F, 0xFF)
+#define CONTEXT_MENU_HIGHLIGHT_COLOR    (ui_theme()->selection)
 
 /**
  * @def TAB_INACTIVE_BORDER_COLOR
  * @brief Border color for inactive tabs (RGBA8888).
  */
-#define TAB_INACTIVE_BORDER_COLOR       RGBA32(0x5F, 0x5F, 0x5F, 0xFF)
+#define TAB_INACTIVE_BORDER_COLOR       (ui_theme()->tab_inactive_border)
 /**
  * @def TAB_ACTIVE_BORDER_COLOR
  * @brief Border color for active tabs (RGBA8888).
  */
-#define TAB_ACTIVE_BORDER_COLOR         RGBA32(0xFF, 0xFF, 0xFF, 0xFF)
+#define TAB_ACTIVE_BORDER_COLOR         (ui_theme()->tab_active_border)
 /**
  * @def TAB_INACTIVE_BACKGROUND_COLOR
  * @brief Background color for inactive tabs (RGBA8888).
  */
-#define TAB_INACTIVE_BACKGROUND_COLOR   RGBA32(0x3F, 0x3F, 0x3F, 0xFF)
+#define TAB_INACTIVE_BACKGROUND_COLOR   (ui_theme()->tab_inactive_bg)
 /**
  * @def TAB_ACTIVE_BACKGROUND_COLOR
  * @brief Background color for active tabs (RGBA8888).
  */
-#define TAB_ACTIVE_BACKGROUND_COLOR     RGBA32(0x6F, 0x6F, 0x6F, 0xFF)
+#define TAB_ACTIVE_BACKGROUND_COLOR     (ui_theme()->tab_active_bg)
 
 #endif /* COMPONENTS_CONSTANTS_H__ */

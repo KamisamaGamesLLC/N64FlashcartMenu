@@ -1,6 +1,7 @@
 #include <stdbool.h>
 #include "../sound.h"
 #include "../settings.h"
+#include "../ui_theme.h"
 #include "views.h"
 #include "../ui_components/constants.h"
 
@@ -125,6 +126,12 @@ static void set_shadow_cpak_enabled_type(menu_t *menu, void *arg) {
 
 static void set_igr_enabled_type(menu_t *menu, void *arg) {
     menu->settings.igr_enabled = (bool)(uintptr_t)(arg);
+    settings_save(&menu->settings);
+}
+
+static void set_ui_theme_type(menu_t *menu, void *arg) {
+    menu->settings.ui_theme = (int)(uintptr_t)(arg);
+    ui_theme_set(menu->settings.ui_theme);
     settings_save(&menu->settings);
 }
 
@@ -473,7 +480,21 @@ static const char *get_rom_autoload_value(menu_t *menu) {
 }
 #endif
 
+static int get_ui_theme_current_selection(menu_t *menu) {
+    return menu->settings.ui_theme == UI_THEME_ORIGINAL ? 1 : 0;
+}
+
+static component_context_menu_t set_ui_theme_context_menu = {
+    .get_default_selection = get_ui_theme_current_selection,
+    .list = {
+        {.text = "Kamisama", .action = set_ui_theme_type, .arg = (void *)(uintptr_t)(UI_THEME_KAMISAMA) },
+        {.text = "Original", .action = set_ui_theme_type, .arg = (void *)(uintptr_t)(UI_THEME_ORIGINAL) },
+    COMPONENT_CONTEXT_MENU_LIST_END,
+}};
+
 static const settings_row_t general_settings[] = {
+    { "Theme", &set_ui_theme_context_menu, NULL, NULL,
+      "Kamisama is the default look. Original restores the previous menu colors." },
     { "Default Directory", NULL, get_default_directory_value, request_default_directory_reset,
       "Set this from a folder in the browser using R and \"Set current directory as default\".\n"
       "Press A here to reset it to / immediately." },

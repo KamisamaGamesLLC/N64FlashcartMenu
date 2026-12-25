@@ -137,7 +137,7 @@ void ui_components_file_list_draw(
     bool show_scrollbar = entries > visible_items;
     int header_height = column_header ? TAB_HEIGHT : 0;
     int name_x = VISIBLE_AREA_X0 + TEXT_MARGIN_HORIZONTAL;
-    int header_y = VISIBLE_AREA_Y0 + TEXT_MARGIN_VERTICAL + TAB_HEIGHT + TEXT_OFFSET_VERTICAL;
+    int header_y = VISIBLE_AREA_Y0 + ui_theme_header_height() + TEXT_MARGIN_VERTICAL + TAB_HEIGHT + TEXT_OFFSET_VERTICAL;
     int name_y = header_y + header_height;
     int name_width = (show_size ? FILE_LIST_MAX_WIDTH : VISIBLE_AREA_WIDTH - (show_scrollbar ? LIST_SCROLLBAR_WIDTH : 0))
         - (TEXT_MARGIN_HORIZONTAL * 2);

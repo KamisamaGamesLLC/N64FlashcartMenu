@@ -15,5 +15,6 @@
 
 bool in_game_panel_supported(void);
 bool in_game_panel_install(bool cheats_available);
+void in_game_panel_install_art(const uint16_t *pixels, int width, int height);
 
 #endif /* IN_GAME_PANEL_H__ */

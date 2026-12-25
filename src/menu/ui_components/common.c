@@ -61,9 +61,11 @@ void ui_components_border_draw (int x0, int y0, int x1, int y1) {
  * @brief Draw the layout with tabs.
  */
 void ui_components_layout_draw_tabbed (void) {
+    ui_theme_draw_header();
+    ui_theme_draw_footer();
     ui_components_border_draw(
         VISIBLE_AREA_X0,
-        VISIBLE_AREA_Y0 + TAB_HEIGHT + BORDER_THICKNESS,
+        VISIBLE_AREA_Y0 + ui_theme_header_height() + TAB_HEIGHT + BORDER_THICKNESS,
         VISIBLE_AREA_X1,
         VISIBLE_AREA_Y1
     );
@@ -81,9 +83,11 @@ void ui_components_layout_draw_tabbed (void) {
  * @brief Draw the layout.
  */
 void ui_components_layout_draw (void) {
+    ui_theme_draw_header();
+    ui_theme_draw_footer();
     ui_components_border_draw(
         VISIBLE_AREA_X0,
-        VISIBLE_AREA_Y0,
+        VISIBLE_AREA_Y0 + ui_theme_header_height(),
         VISIBLE_AREA_X1,
         VISIBLE_AREA_Y1
     );
@@ -280,7 +284,7 @@ void ui_components_main_text_draw (menu_font_type_t style, rdpq_align_t align, r
         },
         FNT_DEFAULT,
         VISIBLE_AREA_X0 + TEXT_MARGIN_HORIZONTAL,
-        VISIBLE_AREA_Y0 + TEXT_MARGIN_VERTICAL + TEXT_OFFSET_VERTICAL,
+        VISIBLE_AREA_Y0 + ui_theme_header_height() + TEXT_MARGIN_VERTICAL + TEXT_OFFSET_VERTICAL,
         formatted,
         nbytes
     );
@@ -342,7 +346,7 @@ void ui_components_tabs_draw(const char **text, int count, int selected, float w
     float starting_x = VISIBLE_AREA_X0;
 
     float x = starting_x;
-    float y = OVERSCAN_HEIGHT;    
+    float y = OVERSCAN_HEIGHT + ui_theme_header_height();
     float height = TAB_HEIGHT;
 
     // first draw the tabs that are not selected

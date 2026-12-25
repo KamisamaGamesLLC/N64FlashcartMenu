@@ -1,8 +1,8 @@
 # ModRetro M64 combined test checklist
 
-This checklist covers the stacked fork build that includes Favorites, cheat lists, Transfer Pak, in-game reset, and the in-game panel.
+This checklist covers the stacked fork build that includes Favorites, cheat lists, Transfer Pak, in-game reset, the in-game panel, and the theme system.
 
-Use `sc64menu.n64` from the `m64-combined-preview-3` prerelease. The M64 is an FPGA N64 clone. If a low-level feature fails, note whether the same step works on a stock N64.
+Use `sc64menu.n64` from the `m64-combined-preview-4` prerelease. The M64 is an FPGA N64 clone. If a low-level feature fails, note whether the same step works on a stock N64.
 
 ## Before you start
 
@@ -13,28 +13,26 @@ Use `sc64menu.n64` from the `m64-combined-preview-3` prerelease. The M64 is an F
 
 ## Diagnostic test
 
-Do this first. It shows where the in-game features stop.
-
 1. In Settings, turn **In-Game Reset** On, **In-Game Panel** On, and **In-Game Debug** On.
 2. Launch Super Mario 64.
-3. If a message says the feature cannot start, write down that message. That means the menu skipped the hook.
-4. If the game starts, look at the top-left of the picture for a small red marker.
-   - No marker: the hook is not running.
-   - Red marker: the hook is running.
-5. Hold **L+R+Z+Start**. The panel should open. If the marker turns yellow and the panel does not open, the hook saw the combo but the overlay failed.
-6. Resume with B, then hold **L+R+Z+A+B+Start**. The console should return to the menu.
-7. After returning to the menu, open `sd:/menu/ingame_debug.txt` and keep that file.
+3. If a message says the feature cannot start, write down that message.
+4. Look for a small red marker. No marker means the hook is not running.
+5. Hold **L+R+Z+Start**. The panel should open.
+6. Press **B** to resume, then hold **L+R+Z+A+B+Start**. The console should return to the menu.
+7. Keep `sd:/menu/ingame_debug.txt`.
 
-The log records whether each setting was On, whether the boot path armed it, the detected memory size, and whether the watch register accepted a write.
+## Branding check
 
-## Other checks
-
-- With both in-game settings Off, Super Mario 64 should play normally and show no marker.
-- Repeat the diagnostic test with Ocarina of Time, GoldenEye 007, and Mario Kart 64.
-- If a game fails, record the title, whether the launch message appeared, whether the marker appeared, whether the panel opened, and whether reset returned to the menu.
+- On boot, the Kamisama lockup appears briefly.
+- The file browser shows the emblem, **Kamisama Games**, a dark background, and an orange-red selection bar.
+- Settings > General > Theme can switch to **Original** and back to **Kamisama**.
+- Text stays readable on the TV or HDMI output.
+- With the panel On, open the panel in a game that has box art. The thumbnail should appear beside Resume / Cheats / Exit.
+- Open the panel in a game with no box art. The Kamisama emblem should appear instead.
+- The panel must not need the SD card after the game has started.
 
 ## Not verified without hardware
 
-- Whether the redirected exception hook stays installed on M64 firmware 1.27.4
-- Panel Resume, cheat toggle, and Exit
-- Reset combo reboot back to the menu
+- Theme readability on a CRT and on M64 HDMI
+- In-game panel box art and emblem fallback
+- Hook, Resume, and Exit on M64 firmware 1.27.4

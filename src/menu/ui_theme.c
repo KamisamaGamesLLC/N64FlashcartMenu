@@ -1,0 +1,201 @@
+#include <string.h>
+
+#include "ui_theme.h"
+#include "fonts.h"
+#include "ui_components/constants.h"
+
+static ui_theme_id_t current_theme = UI_THEME_KAMISAMA;
+static sprite_t *emblem = NULL;
+static sprite_t *lockup = NULL;
+
+static const ui_theme_t themes[UI_THEME_COUNT] = {
+    [UI_THEME_ORIGINAL] = {
+        .name = "Original",
+        .background = RGBA32(0x00, 0x00, 0x00, 0xFF),
+        .background_bottom = RGBA32(0x00, 0x00, 0x00, 0xFF),
+        .glow = RGBA32(0x00, 0x00, 0x00, 0x00),
+        .panel = RGBA32(0x00, 0x00, 0x00, 0xFF),
+        .border = RGBA32(0xFF, 0xFF, 0xFF, 0xFF),
+        .text = RGBA32(0xFF, 0xFF, 0xFF, 0xFF),
+        .selection = RGBA32(0x7F, 0x7F, 0x7F, 0xFF),
+        .progress_bg = RGBA32(0x00, 0x00, 0x00, 0xFF),
+        .progress_fill = RGBA32(0x3B, 0x7C, 0xF5, 0xFF),
+        .scrollbar_bg = RGBA32(0x3F, 0x3F, 0x3F, 0xFF),
+        .scrollbar_inactive = RGBA32(0x5F, 0x5F, 0x5F, 0xFF),
+        .scrollbar_thumb = RGBA32(0x7F, 0x7F, 0x7F, 0xFF),
+        .dialog = RGBA32(0x00, 0x00, 0x00, 0xFF),
+        .tab_active_bg = RGBA32(0x6F, 0x6F, 0x6F, 0xFF),
+        .tab_inactive_bg = RGBA32(0x3F, 0x3F, 0x3F, 0xFF),
+        .tab_active_border = RGBA32(0xFF, 0xFF, 0xFF, 0xFF),
+        .tab_inactive_border = RGBA32(0x5F, 0x5F, 0x5F, 0xFF),
+        .footer = RGBA32(0x00, 0x00, 0x00, 0xFF),
+        .emblem_path = NULL,
+        .lockup_path = NULL,
+        .gradient = false,
+        .header = false,
+        .footer_bar = false,
+        .header_height = 0,
+    },
+    [UI_THEME_KAMISAMA] = {
+        .name = "Kamisama",
+        .background = RGBA32(0x11, 0x11, 0x11, 0xFF),
+        .background_bottom = RGBA32(0x14, 0x10, 0x10, 0xFF),
+        .glow = RGBA32(0x3A, 0x12, 0x10, 0xFF),
+        .panel = RGBA32(0x18, 0x14, 0x14, 0xFF),
+        .border = RGBA32(0xE5, 0x53, 0x3D, 0xFF),
+        .text = RGBA32(0xFF, 0xFF, 0xFF, 0xFF),
+        .selection = RGBA32(0xE5, 0x53, 0x3D, 0xFF),
+        .progress_bg = RGBA32(0x22, 0x1A, 0x1A, 0xFF),
+        .progress_fill = RGBA32(0xE5, 0x53, 0x3D, 0xFF),
+        .scrollbar_bg = RGBA32(0x22, 0x1A, 0x1A, 0xFF),
+        .scrollbar_inactive = RGBA32(0x3A, 0x2A, 0x28, 0xFF),
+        .scrollbar_thumb = RGBA32(0xE8, 0x50, 0x1E, 0xFF),
+        .dialog = RGBA32(0x16, 0x12, 0x12, 0xFF),
+        .tab_active_bg = RGBA32(0xE5, 0x53, 0x3D, 0xFF),
+        .tab_inactive_bg = RGBA32(0x22, 0x1A, 0x1A, 0xFF),
+        .tab_active_border = RGBA32(0xE8, 0x50, 0x1E, 0xFF),
+        .tab_inactive_border = RGBA32(0x5A, 0x32, 0x2C, 0xFF),
+        .footer = RGBA32(0x16, 0x12, 0x12, 0xFF),
+        .emblem_path = "rom:/menu/sprites/kamisama_emblem.sprite",
+        .lockup_path = "rom:/menu/sprites/kamisama_lockup.sprite",
+        .gradient = true,
+        .header = true,
+        .footer_bar = true,
+        .header_height = 28,
+    },
+};
+
+static void unload_sprites(void) {
+    if (emblem) {
+        sprite_free(emblem);
+        emblem = NULL;
+    }
+    if (lockup) {
+        sprite_free(lockup);
+        lockup = NULL;
+    }
+}
+
+static void load_sprites(void) {
+    const ui_theme_t *theme = ui_theme();
+    unload_sprites();
+    if (theme->emblem_path) {
+        emblem = sprite_load(theme->emblem_path);
+    }
+    if (theme->lockup_path) {
+        lockup = sprite_load(theme->lockup_path);
+    }
+}
+
+void ui_theme_init(void) {
+    load_sprites();
+}
+
+void ui_theme_set(ui_theme_id_t id) {
+    if ((id < 0) || (id >= UI_THEME_COUNT)) {
+        id = UI_THEME_KAMISAMA;
+    }
+    current_theme = id;
+    load_sprites();
+}
+
+ui_theme_id_t ui_theme_get(void) {
+    return current_theme;
+}
+
+const ui_theme_t *ui_theme(void) {
+    return &themes[current_theme];
+}
+
+const char *ui_theme_name(ui_theme_id_t id) {
+    if ((id < 0) || (id >= UI_THEME_COUNT)) {
+        return themes[UI_THEME_KAMISAMA].name;
+    }
+    return themes[id].name;
+}
+
+int ui_theme_header_height(void) {
+    return ui_theme()->header ? ui_theme()->header_height : 0;
+}
+
+void ui_theme_draw_background(void) {
+    const ui_theme_t *theme = ui_theme();
+
+    if (!theme->gradient) {
+        rdpq_clear(theme->background);
+        return;
+    }
+
+    rdpq_mode_push();
+    rdpq_set_mode_fill(theme->background);
+    rdpq_fill_rectangle(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT / 2);
+    rdpq_set_mode_fill(theme->background_bottom);
+    rdpq_fill_rectangle(0, DISPLAY_HEIGHT / 2, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+    rdpq_set_mode_fill(theme->glow);
+    rdpq_fill_rectangle(180, 150, 460, 330);
+    rdpq_mode_pop();
+}
+
+void ui_theme_draw_header(void) {
+    const ui_theme_t *theme = ui_theme();
+    if (!theme->header) {
+        return;
+    }
+
+    rdpq_mode_push();
+    rdpq_set_mode_fill(theme->panel);
+    rdpq_fill_rectangle(VISIBLE_AREA_X0, VISIBLE_AREA_Y0, VISIBLE_AREA_X1, VISIBLE_AREA_Y0 + theme->header_height);
+    rdpq_set_mode_fill(theme->border);
+    rdpq_fill_rectangle(VISIBLE_AREA_X0, VISIBLE_AREA_Y0 + theme->header_height - 2, VISIBLE_AREA_X1, VISIBLE_AREA_Y0 + theme->header_height);
+    rdpq_mode_pop();
+
+    if (emblem) {
+        rdpq_mode_push();
+        rdpq_set_mode_standard();
+        rdpq_mode_alphacompare(1);
+        rdpq_sprite_blit(emblem, VISIBLE_AREA_X0 + 4, VISIBLE_AREA_Y0 + 2, NULL);
+        rdpq_mode_pop();
+    }
+
+    rdpq_text_print(
+        &(rdpq_textparms_t) { .style_id = STL_DEFAULT, .align = ALIGN_LEFT, .valign = VALIGN_CENTER, .width = 280, .height = theme->header_height },
+        FNT_DEFAULT,
+        VISIBLE_AREA_X0 + 56,
+        VISIBLE_AREA_Y0,
+        "Kamisama Games"
+    );
+}
+
+void ui_theme_draw_footer(void) {
+    const ui_theme_t *theme = ui_theme();
+    if (!theme->footer_bar) {
+        return;
+    }
+
+    rdpq_mode_push();
+    rdpq_set_mode_fill(theme->footer);
+    rdpq_fill_rectangle(VISIBLE_AREA_X0, LAYOUT_ACTIONS_SEPARATOR_Y, VISIBLE_AREA_X1, VISIBLE_AREA_Y1);
+    rdpq_set_mode_fill(theme->border);
+    rdpq_fill_rectangle(VISIBLE_AREA_X0, LAYOUT_ACTIONS_SEPARATOR_Y, VISIBLE_AREA_X1, LAYOUT_ACTIONS_SEPARATOR_Y + 2);
+    rdpq_mode_pop();
+}
+
+void ui_theme_draw_splash(void) {
+    const ui_theme_t *theme = ui_theme();
+    ui_theme_draw_background();
+    if (lockup) {
+        rdpq_mode_push();
+        rdpq_set_mode_standard();
+        rdpq_mode_alphacompare(1);
+        rdpq_sprite_blit(lockup, DISPLAY_CENTER_X - (lockup->width / 2), DISPLAY_CENTER_Y - (lockup->height / 2), NULL);
+        rdpq_mode_pop();
+    } else {
+        rdpq_text_print(
+            &(rdpq_textparms_t) { .align = ALIGN_CENTER, .valign = VALIGN_CENTER, .width = DISPLAY_WIDTH, .height = 40 },
+            FNT_DEFAULT,
+            0,
+            DISPLAY_CENTER_Y - 20,
+            theme->name
+        );
+    }
+}

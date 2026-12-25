@@ -15,6 +15,8 @@
 #define PANEL_OPEN_ADDRESS 0x807DF004u
 #define PANEL_CHEATS_ADDRESS 0x807DF008u
 #define PANEL_CHEATS_AVAILABLE_ADDRESS 0x807DF00Cu
+#define PANEL_ART_ADDRESS 0x807E2000u
+#define PANEL_ART_MAGIC 0x41525431u
 
 extern const uint8_t in_game_panel_blob_start[] __attribute__((section(".data")));
 extern const uint32_t in_game_panel_blob_size __attribute__((section(".data")));
@@ -52,5 +54,27 @@ bool in_game_panel_install(bool cheats_available) {
 
     data_cache_hit_writeback_invalidate((void *) IN_GAME_PANEL_ADDRESS, 0x10000u);
     inst_cache_hit_invalidate((void *) IN_GAME_PANEL_ADDRESS, 0x10000u);
+    *(volatile uint32_t *) PANEL_ART_ADDRESS = 0;
     return true;
+}
+
+void in_game_panel_install_art(const uint16_t *pixels, int width, int height) {
+    volatile uint32_t *header = (volatile uint32_t *) PANEL_ART_ADDRESS;
+    volatile uint16_t *dst = (volatile uint16_t *) (PANEL_ART_ADDRESS + 16u);
+    int count;
+
+    if ((pixels == NULL) || (width <= 0) || (height <= 0) || (width > 80) || (height > 112)) {
+        header[0] = 0;
+        return;
+    }
+
+    count = width * height;
+    header[0] = PANEL_ART_MAGIC;
+    header[1] = (uint32_t) width;
+    header[2] = (uint32_t) height;
+    header[3] = 0;
+    for (int i = 0; i < count; i++) {
+        dst[i] = pixels[i];
+    }
+    data_cache_hit_writeback_invalidate((void *) PANEL_ART_ADDRESS, 16u + (uint32_t) count * 2u);
 }
